@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Daire arka plan -->
+    <path
+        android:fillColor="#C0392B"
+        android:pathData="M54,54m-54,0a54,54 0,1 1,108 0a54,54 0,1 1,-108 0" />
+
+    <!-- Dekoratif iç halka -->
+    <path
+        android:fillColor="#8E1010"
+        android:pathData="M54,54m-46,0a46,46 0,1 1,92 0a46,46 0,1 1,-92 0"
+        android:fillAlpha="0.4"/>
+
+    <!-- L harfi -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,24 h9 v48 h26 v9 h-35 z" />
+
+    <!-- İ harfi -->
+    <path
+        android:fillColor="#F0C040"
+        android:pathData="M63,34 h9 v38 h-9 z" />
+    <!-- İ noktası -->
+    <path
+        android:fillColor="#F0C040"
+        android:pathData="M63,22 h9 v8 h-9 z" />
+
+</vector>

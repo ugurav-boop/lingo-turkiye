@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LİNGO Türkiye</title>
+<style>
+:root{
+  --green:#2ecc71;--orange:#e67e22;--gray:#555e6e;
+  --bg:#0d1117;--surface:#161b22;--border:#30363d;
+  --text:#e6edf3;--gold:#f0c040;--red:#e74c3c;--purple:#9b59b6;
+  --fd:Impact,"Arial Narrow","Arial Black",sans-serif;
+  --fb:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+
+/* ── START ── */
+#startScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0d1117,#1a0808);display:flex;align-items:center;justify-content:center;z-index:500}
+.start-card{text-align:center;padding:44px 52px;background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-width:440px;width:92%}
+.logo-big{font-family:var(--fd);font-size:72px;letter-spacing:10px;color:#fff;text-shadow:0 0 40px rgba(255,220,100,.5),4px 4px 0 rgba(0,0,0,.4);margin-bottom:6px}
+.logo-big span{color:var(--gold)}
+.start-sub{font-size:12px;opacity:.5;letter-spacing:2px;text-transform:uppercase;margin-bottom:30px}
+.start-label{font-size:16px;font-weight:700;margin-bottom:18px;opacity:.85}
+.player-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.player-btn{background:linear-gradient(135deg,#1a4a6b,#0d2a40);border:2px solid #2a5aab;color:#7ec8ff;border-radius:14px;padding:18px 28px;font-family:var(--fd);font-size:26px;letter-spacing:2px;cursor:pointer;transition:all .2s;min-width:88px}
+.player-btn:hover{background:linear-gradient(135deg,#2a5a8b,#1a3a60);border-color:#4a7adb;transform:translateY(-3px);box-shadow:0 8px 24px rgba(74,144,217,.3)}
+.start-note{font-size:10px;opacity:.3;margin-top:22px;letter-spacing:.5px}
+
+/* ── LOADING ── */
+#loadScreen{position:fixed;inset:0;background:#050810;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:600}
+.load-logo{font-family:var(--fd);font-size:52px;letter-spacing:8px;color:#fff;text-shadow:0 0 30px rgba(255,220,100,.4);margin-bottom:28px}
+.load-logo span{color:var(--gold)}
+.load-spinner{width:44px;height:44px;border:4px solid rgba(240,192,64,.15);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:18px}
+.load-msg{font-size:13px;opacity:.6;letter-spacing:1px;text-align:center;max-width:280px;line-height:1.6}
+.load-source{margin-top:12px;font-size:11px;color:var(--gold);opacity:.5;display:flex;align-items:center;gap:6px}
+.load-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 1s ease infinite alternate}
+@keyframes blink{from{opacity:.4}to{opacity:1}}
+
+/* ── TRANSITION ── */
+#transitionScreen{position:fixed;inset:0;background:#050810;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:400}
+.trans-card{text-align:center;padding:48px 50px;width:92%;max-width:460px}
+.trans-num{font-family:var(--fd);font-size:17px;letter-spacing:6px;color:var(--gold);opacity:.75;margin-bottom:5px;text-transform:uppercase}
+.trans-name{font-family:var(--fd);font-size:62px;letter-spacing:4px;color:#fff;text-shadow:0 0 40px rgba(255,255,255,.2);margin-bottom:22px;line-height:1}
+.trans-info{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px 20px;margin-bottom:8px;font-size:14px;letter-spacing:1px;opacity:.7}
+.trans-score{font-size:13px;color:var(--gold);opacity:.65;margin-bottom:28px}
+.btn-start{background:linear-gradient(135deg,#c0392b,#8e1010);color:#fff;border:none;border-radius:16px;padding:18px 52px;font-family:var(--fd);font-size:30px;letter-spacing:4px;cursor:pointer;transition:all .2s;box-shadow:0 6px 24px rgba(192,57,43,.4)}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(192,57,43,.5)}
+
+/* ── GAME ── */
+#gameScreen{display:none;flex-direction:column;align-items:center;width:100%}
+header{width:100%;background:linear-gradient(135deg,#c0392b,#8e1010);padding:11px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 24px rgba(0,0,0,.5);position:relative;overflow:hidden}
+header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(255,255,255,.03) 20px,rgba(255,255,255,.03) 40px)}
+.logo{font-family:var(--fd);font-size:42px;letter-spacing:6px;color:#fff;text-shadow:0 0 30px rgba(255,220,100,.6),3px 3px 0 rgba(0,0,0,.4);position:relative}
+.logo span{color:var(--gold)}
+.hdr-center{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.round-badge{background:linear-gradient(135deg,#8e1010,#c0392b);border-radius:20px;padding:3px 13px;font-family:var(--fd);font-size:13px;letter-spacing:2px;color:#fff;border:1px solid rgba(255,255,255,.15)}
+.round-badge.def-mode{background:linear-gradient(135deg,#4a235a,#7d3c98)}
+.phase-bar{display:flex;gap:5px}
+.phase-pill{padding:2px 9px;border-radius:20px;font-family:var(--fd);font-size:11px;letter-spacing:1px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.25);transition:all .4s}
+.phase-pill.active{color:#fff;border-color:transparent}
+.ph5.active{background:#1a4a6b}.ph6.active{background:#1a4a2a}.ph7.active{background:#4a1a6b}
+.phase-pill.done{opacity:.3;text-decoration:line-through}
+.score-board{display:flex;flex-direction:column;align-items:flex-end;position:relative}
+.score-plabel{font-size:9px;letter-spacing:1px;opacity:.55;text-transform:uppercase;min-height:12px}
+.score-label{font-size:9px;letter-spacing:2px;opacity:.5;text-transform:uppercase}
+.score-value{font-family:var(--fd);font-size:32px;color:var(--gold);text-shadow:0 0 12px rgba(240,192,64,.5);line-height:1}
+main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.info-bar{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 14px}
+.info-bar .lbl{font-size:10px;opacity:.5;text-transform:uppercase;letter-spacing:1px}
+.info-bar .val{font-family:var(--fd);font-size:20px;color:var(--gold)}
+.divider{width:1px;height:28px;background:var(--border)}
+.tdk-badge{display:flex;align-items:center;gap:5px;font-size:10px;opacity:.6;padding:3px 8px;background:var(--surface);border:1px solid var(--border);border-radius:7px}
+.tdk-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green)}
+
+/* ── TIMER ── */
+.timer-wrap{width:100%;display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:10px 16px;transition:border-color .4s,background .4s;position:relative;overflow:hidden}
+.timer-wrap::before{content:'';position:absolute;left:0;top:0;height:100%;background:var(--green);opacity:.07;width:var(--tp,100%);transition:width 1s linear,background .4s}
+.timer-wrap.warn{border-color:var(--orange)}.timer-wrap.warn::before{background:var(--orange)}
+.timer-wrap.danger{border-color:var(--red);animation:tPulse .55s ease infinite alternate}.timer-wrap.danger::before{background:var(--red)}
+@keyframes tPulse{from{background:var(--surface)}to{background:rgba(231,76,60,.1)}}
+.timer-icon{font-size:18px;opacity:.65}
+.timer-meta{display:flex;flex-direction:column;align-items:flex-start}
+.timer-lbl{font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:1px}
+.timer-num{font-family:var(--fd);font-size:58px;color:var(--green);line-height:1;min-width:56px;text-align:center;text-shadow:0 0 18px currentColor;transition:color .4s}
+.timer-num.warn{color:var(--orange)}.timer-num.danger{color:var(--red)}
+.timer-bar-wrap{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.timer-bar{height:100%;background:var(--green);width:100%;transition:width 1s linear,background .4s;border-radius:4px}
+.timer-bar.warn{background:var(--orange)}.timer-bar.danger{background:var(--red)}
+
+/* ── DEF BANNER ── */
+.def-banner{display:none;width:100%;background:linear-gradient(135deg,#2c1654,#4a235a);border:2px solid var(--purple);border-radius:14px;padding:15px 18px;text-align:center;position:relative;overflow:hidden}
+.def-banner::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 15px,rgba(255,255,255,.02) 15px,rgba(255,255,255,.02) 30px)}
+.def-badge{display:inline-block;background:var(--purple);color:#fff;font-family:var(--fd);font-size:11px;letter-spacing:3px;padding:3px 11px;border-radius:20px;margin-bottom:7px;position:relative}
+.def-text{font-size:15px;font-weight:700;line-height:1.5;color:#e8d5ff;position:relative}
+.def-warn{font-size:11px;margin-top:6px;color:rgba(255,180,255,.6);position:relative}
+.def-banner.show{display:block}
+
+.legend{display:flex;gap:12px;font-size:11px;opacity:.65;flex-wrap:wrap;justify-content:center}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-dot{width:11px;height:11px;border-radius:3px}
+
+/* ── GRID ── */
+.grid-wrap{display:flex;flex-direction:column;gap:7px}
+.row{display:flex;gap:5px}
+.tile{width:54px;height:54px;border:2px solid var(--border);border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:26px;color:var(--text);transition:border-color .15s;letter-spacing:1px}
+.tile.sm{width:47px;height:49px;font-size:21px;border-radius:8px}
+.tile.xs{width:41px;height:44px;font-size:17px;border-radius:7px}
+.tile.active{border-color:#4a90d9;box-shadow:0 0 10px rgba(74,144,217,.3)}
+.tile.filled{border-color:#4a90d9}
+.tile.checking{border-color:var(--gold);animation:tileP .6s ease infinite alternate}
+@keyframes tileP{from{box-shadow:0 0 3px var(--gold)}to{box-shadow:0 0 12px var(--gold)}}
+.tile.pop{animation:pop .12s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.14)}100%{transform:scale(1)}}
+.tile.flip{animation:flip .47s ease forwards}
+.tile:nth-child(2).flip{animation-delay:.07s}.tile:nth-child(3).flip{animation-delay:.14s}
+.tile:nth-child(4).flip{animation-delay:.21s}.tile:nth-child(5).flip{animation-delay:.28s}
+.tile:nth-child(6).flip{animation-delay:.35s}.tile:nth-child(7).flip{animation-delay:.42s}
+.tile:nth-child(8).flip{animation-delay:.49s}.tile:nth-child(9).flip{animation-delay:.56s}
+@keyframes flip{0%{transform:scaleY(1)}50%{transform:scaleY(0);background:var(--surface);border-color:var(--border)}100%{transform:scaleY(1)}}
+.tile.green {background:var(--green); border-color:var(--green); color:#fff}
+.tile.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.tile.gray  {background:var(--gray);  border-color:var(--gray);  color:#fff}
+.tile.given {background:#1a3a6b;border-color:#2a5aab;color:#7ec8ff}
+.tile.pfill {background:#3d1a5a;border-color:var(--purple);color:#e8d5ff}
+.tile.skipped{background:#1a0808;border-color:#5a1a1a;color:rgba(220,100,100,.3)}
+.tile.timeout{background:#1a1208;border-color:#6b5020;font-size:16px!important}
+/* Önceki satırdan taşınan onaylı yeşil harfler */
+.tile.locked-green{
+  background:#1e7e46;border-color:var(--green);color:#fff;
+  box-shadow:0 0 10px rgba(46,204,113,.45);
+  animation:lockedPop .35s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes lockedPop{from{transform:scale(.75);opacity:.4}to{transform:scale(1);opacity:1}}
+.row.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+.grid-container{position:relative;display:flex;flex-direction:column;align-items:center}
+.checking-overlay{display:none;position:absolute;inset:0;background:rgba(13,17,23,.6);z-index:10;align-items:center;justify-content:center;border-radius:10px}
+.checking-overlay.show{display:flex}
+.spinner{width:22px;height:22px;border:3px solid rgba(240,192,64,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── KEYBOARD ── */
+.keyboard{display:flex;flex-direction:column;gap:5px;align-items:center;width:100%}
+.kb-row{display:flex;gap:4px;justify-content:center}
+.key{background:#252c3a;border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--fb);font-size:12px;font-weight:700;cursor:pointer;padding:0 5px;height:41px;min-width:31px;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .1s;user-select:none}
+.key:hover{background:#333d50}.key:active{transform:scale(.92)}
+.key.wide{min-width:54px;font-size:10px}
+.key.pass-key{min-width:50px;font-size:10px;background:#2a1212;border-color:#6b2020;color:#f0a0a0}
+.key.pass-key:hover{background:#3a1818}
+.key.disabled-all{opacity:.3;pointer-events:none}
+.key.green {background:var(--green); border-color:var(--green); color:#fff}
+.key.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.key.gray  {background:var(--gray);  border-color:var(--gray);  color:#fff}
+
+.hint-area{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.hint-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 12px;font-family:var(--fb);font-size:11px;cursor:pointer;opacity:.6;transition:background .15s}
+.hint-btn:hover{background:var(--surface);opacity:1}
+.hint-text{font-size:11px;color:var(--gold);text-align:center;min-height:15px}
+
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);font-weight:900;font-size:13px;padding:9px 18px;border-radius:28px;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:300;max-width:92vw;text-align:center;white-space:pre-wrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.info{background:#fff;color:#111}
+.toast.warn{background:var(--red);color:#fff}
+.toast.check{background:#2a2a0a;color:var(--gold);border:1px solid var(--gold)}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px 32px;text-align:center;max-width:380px;width:92%;animation:mIn .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes mIn{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
+.m-icon{font-size:50px;margin-bottom:8px}
+.m-title{font-family:var(--fd);font-size:38px;letter-spacing:3px;margin-bottom:4px}
+.m-title.win{color:var(--green)}.m-title.lose{color:var(--red)}.m-title.def{color:var(--purple)}.m-title.pass{color:#f39c12}
+.m-sub{font-size:11px;opacity:.55;margin-bottom:3px}
+.m-word{font-family:var(--fd);font-size:28px;color:var(--gold);margin-bottom:4px;letter-spacing:4px}
+.m-hint{font-size:11px;color:rgba(255,200,100,.6);margin-bottom:12px;font-style:italic;min-height:15px}
+.m-score{font-size:13px;opacity:.65;margin-bottom:18px}
+.btn-next{background:linear-gradient(135deg,#c0392b,#8e1010);color:#fff;border:none;border-radius:12px;padding:12px 32px;font-family:var(--fd);font-size:21px;letter-spacing:3px;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(192,57,43,.4)}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(192,57,43,.5)}
+
+#endScreen{display:none;position:fixed;inset:0;background:linear-gradient(135deg,#0d1117,#0a1a0a);z-index:500;align-items:center;justify-content:center}
+.end-card{text-align:center;padding:38px 42px;background:var(--surface);border:1px solid var(--border);border-radius:24px;max-width:420px;width:92%;animation:mIn .5s cubic-bezier(.175,.885,.32,1.275)}
+.end-trophy{font-size:62px;margin-bottom:8px}
+.end-title{font-family:var(--fd);font-size:42px;letter-spacing:3px;color:var(--gold);text-shadow:0 0 20px rgba(240,192,64,.4);margin-bottom:18px}
+.leaderboard{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+.lb-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.lb-row.gold-row{background:rgba(240,192,64,.08);border-color:rgba(240,192,64,.3)}
+.lb-badge{font-size:20px;min-width:28px;text-align:center}
+.lb-name{flex:1;text-align:left;font-weight:700;font-size:14px}
+.lb-score{font-family:var(--fd);font-size:26px;color:var(--gold)}
+.btn-restart{background:linear-gradient(135deg,#c0392b,#8e1010);color:#fff;border:none;border-radius:14px;padding:14px 40px;font-family:var(--fd);font-size:24px;letter-spacing:3px;cursor:pointer;transition:all .2s;box-shadow:0 4px 18px rgba(192,57,43,.4)}
+.btn-restart:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(192,57,43,.5)}
+
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:600;overflow:hidden}
+.confetti-piece{position:absolute;width:9px;height:9px;top:-20px;animation:cFall linear forwards;border-radius:2px}
+@keyframes cFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="startScreen">
+  <div class="start-card">
+    <div class="logo-big">L<span>İ</span>NGO</div>
+    <div class="start-sub">Türkiye</div>
+    <div class="start-label">Kaç oyuncu ile oynuyorsunuz?</div>
+    <div class="player-btns">
+      <button class="player-btn" onclick="startGame(1)">1</button>
+      <button class="player-btn" onclick="startGame(2)">2</button>
+      <button class="player-btn" onclick="startGame(3)">3</button>
+      <button class="player-btn" onclick="startGame(4)">4</button>
+    </div>
+    <div class="start-note">Her oyuncuya farklı soru · TDK öncelikli · 15 sn geri sayım</div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loadScreen">
+  <div class="load-logo">L<span>İ</span>NGO</div>
+  <div class="load-spinner"></div>
+  <div class="load-msg" id="loadMsg">Sorular TDK sözlüğünden seçiliyor...</div>
+  <div class="load-source" id="loadSource">
+    <div class="load-dot"></div>
+    <span id="loadSourceTxt">TDK Genel Türkçe Sözlük bağlantısı kuruluyor</span>
+  </div>
+</div>
+
+<!-- TRANSITION -->
+<div id="transitionScreen">
+  <div class="trans-card">
+    <div class="trans-num" id="transNum">1. OYUNCU</div>
+    <div class="trans-name" id="transName">Hazır mısın?</div>
+    <div class="trans-info" id="transInfo">Soru 1 / 15</div>
+    <div class="trans-score" id="transScore">Mevcut puan: 0</div>
+    <button class="btn-start" onclick="beginTurn()">BAŞLA!</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen">
+  <header>
+    <div class="logo">L<span>İ</span>NGO</div>
+    <div class="hdr-center">
+      <div class="round-badge" id="roundBadge">TUR 1</div>
+      <div class="phase-bar">
+        <div class="phase-pill ph5" id="ph5">5 ◆</div>
+        <div class="phase-pill ph6" id="ph6">6 ◆</div>
+        <div class="phase-pill ph7" id="ph7">7 ◆</div>
+      </div>
+    </div>
+    <div class="score-board">
+      <span class="score-plabel" id="scorePlabel"></span>
+      <span class="score-label">Puan</span>
+      <span class="score-value" id="scoreVal">0</span>
+    </div>
+  </header>
+  <main>
+    <div class="info-bar">
+      <div style="text-align:center"><div class="lbl">Harf</div><div class="val" id="wordLen">5</div></div>
+      <div class="divider"></div>
+      <div style="text-align:center"><div class="lbl">Hak</div><div class="val" id="attLeft">5</div></div>
+      <div class="divider"></div>
+      <div style="text-align:center"><div class="lbl">Soru</div><div class="val" id="qNum">1/15</div></div>
+      <div class="divider"></div>
+      <div class="tdk-badge"><div class="tdk-dot" id="tdkDot"></div><span id="tdkLbl">TDK</span></div>
+    </div>
+    <div class="timer-wrap" id="timerWrap">
+      <div class="timer-icon">⏱</div>
+      <div class="timer-meta">
+        <div class="timer-lbl">Kalan Süre</div>
+        <div class="timer-num" id="timerNum">15</div>
+      </div>
+      <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+    </div>
+    <div class="def-banner" id="defBanner">
+      <div class="def-badge">✦ TANIM SORUSU ✦</div>
+      <div class="def-text" id="defText"></div>
+      <div class="def-warn">⚠️ Yalnızca 1 tahmin hakkınız var. Eksik giriş → yanlış cevap!</div>
+    </div>
+    <div class="legend" id="legendEl">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Doğru yer</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Yanlış yer</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gray)"></div>Yok</div>
+    </div>
+    <div class="grid-container">
+      <div class="grid-wrap" id="grid"></div>
+      <div class="checking-overlay" id="checkOverlay"><div class="spinner"></div></div>
+    </div>
+    <div class="hint-area" id="hintArea">
+      <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 İpucu Göster (−50 puan)</button>
+      <div class="hint-text" id="hintText"></div>
+    </div>
+    <div class="keyboard" id="keyboard"></div>
+  </main>
+</div>
+
+<!-- RESULT -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="m-icon"  id="mIcon"></div>
+    <div class="m-title" id="mTitle"></div>
+    <div class="m-sub"   id="mSub"></div>
+    <div class="m-word"  id="mWord"></div>
+    <div class="m-hint"  id="mHint"></div>
+    <div class="m-score" id="mScore"></div>
+    <button class="btn-next" id="nextBtn" onclick="nextTurn()">DEVAM →</button>
+  </div>
+</div>
+
+<!-- END -->
+<div id="endScreen">
+  <div class="end-card">
+    <div class="end-trophy">🏆</div>
+    <div class="end-title">OYUN BİTTİ</div>
+    <div class="leaderboard" id="leaderboard"></div>
+    <button class="btn-restart" onclick="restartGame()">TEKRAR OYNA</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  YEDEK HAVUZ — TDK'ya erişilemediğinde kullanılır
+//  Her kategori 100+ kelime (random seçilir)
+// ═══════════════════════════════════════════════════════
+const BACKUP_5 = [
+  "KALEM","ARABA","KİTAP","BULUT","ASLAN","SABAH","KAHVE","ELMAS","ORMAN","PERDE",
+  "LİMON","CEKET","ŞEKER","GÜNEŞ","DENİZ","MUTLU","YILAN","ÇADIR","TAHTA","KÖPEK",
+  "KADIN","ERKEK","ÇOCUK","ŞEHİR","KÖPRÜ","NEHİR","ÇİÇEK","BAHÇE","KILIÇ","YÜZÜK",
+  "ÇANTA","ÇORAP","TABAK","ÇATAL","KAŞIK","BIÇAK","FIRIN","TUZAK","KUZEY","GÜNEY",
+  "HAYAT","SABIR","BAHAR","YAZAR","KURAL","SALON","SOĞUK","SERİN","TEMİZ","TATLI",
+  "TUZLU","HIZLI","YAVAŞ","YAKUT","KEMAN","DAVUL","DALGA","KAYIK","FENER","KANAT",
+  "TAVAN","TABAN","DUVAR","YATAK","HAVLU","SABUN","TARAK","MAKAS","TORBA","SEPET",
+  "ÇELİK","BAKIR","DEMİR","ALTIN","GÜMÜŞ","EKMEK","PİLAV","ÇORBA","KAVUN","ARMUT",
+  "KİRAZ","SOĞAN","BİBER","ÇİLEK","KAVAK","KARGA","ÖRDEK","TAVUK","BALIK","YUNUS",
+  "ÇAKIL","PINAR","ÇAYIR","TABLO","MOTOR","KEMİK","BOĞAZ","BOYUN","BİLEK","KULAK",
+  "HALAY","ZURNA","MISIR","NOHUT","DOĞAN","HİNDİ","PAMUK","TURŞU","CEVİZ","KAYAÇ",
+  "YEŞİL","BEYAZ","PEMBE","KUŞAK","ÇAKAL","KARTAL","YABAN","BAHIS","KÜÇÜK","BÜYÜK",
+];
+
+const BACKUP_6 = [
+  "KAPLAN","MUTFAK","MERMER","SANDIK","CÖMERT","BARDAK","KAPTAN","MİSKET","ÇARŞAF","KARPUZ",
+  "GÖZLEM","YELKEN","KUZGUN","ÇEYREK","MAYMUN","SERVET","MAHKUM","KEMENT","BAHANE","NEFRET",
+  "DÜŞMAN","OYUNCU","DOKTOR","AVUKAT","BERBER","SÖZLÜK","GÖMLEK","ELBISE","KRAVAT","TERLİK",
+  "MİNDER","KANEPE","DÜRÜST","YALNIZ","YORGUN","BECERİ","ENERJİ","REÇETE","BANDAJ","MEYDAN",
+  "BULVAR","KİLİSE","MİNARE","TURİST","GÜÇLÜK","MAKARA","PEYNİR","YOĞURT","ZEYTİN","FISTIK",
+  "PANCAR","LAHANA","BUĞDAY","PİRİNÇ","TARÇIN","KİMYON","ZENGİN","SEVİNÇ","HAYRAN","MEŞGUL",
+  "DİKKAT","HAFIZA","HEYKEL","KONSER","PATRON","BORÇLU","MARKET","BAKKAL","PARFÜM","RÜZGAR",
+  "YAĞMUR","DEPREM","YANGIN","SALGIN","MAĞARA","KÖRFEZ","KAYNAK","ÖFKELI","TEMBEL","PARLAK",
+  "GEÇMİŞ","ŞELALE","MEVSİM","KASABA","KAMYON","OTOBÜS","GÜNDÜZ","KAPALI","MUTLAK","YAZLIK",
+  "CENNET","ÇIĞLIK","LÜZUM","KALKAN","MATKAP","KANYON","ŞIŞMAN","GÜVENLİ","SEÇKIN","ÖĞRETI",
+  "AHENK","ALÇAK","ALINTI","ARTIK","BATIK","CANIM","ÇEKICI","DENEME","GEVEZE","HAMILE",
+];
+
+const BACKUP_7 = [
+  "TİYATRO","TENCERE","HAREKET","KELEBEK","ARMAĞAN","YÜRÜYÜŞ","BÖLÜNME","ÇÖKÜNTÜ","YÖNELME","KAVUŞMA",
+  "ÇÖZÜNME","BULUŞMA","FABRİKA","LOKANTA","HASTANE","ÇİÇEKÇİ","ARKADAŞ","GELİŞME","SEVGİLİ","GÜRÜLTÜ",
+  "YENİLGİ","BULMACA","SİYASET","EKONOMİ","FOLKLOR","GELENEK","ŞARKICI","SEYAHAT","MANZARA","GENÇLİK",
+  "DOSTLUK","YABANCI","ÖĞRENCİ","SANATÇI","GİZEMLİ","HUZURLU","UMUTSUZ","GÜVENLİ","SORUMLU","HOŞGÖRÜ",
+  "GÖKYÜZÜ","GÜNEŞLİ","BULUTLU","ANLAŞMA","ÇATIŞMA","COŞKULU","ÖZGÜVEN","ÇEŞİTLİ","ÇİFTLİK","KİTAPÇI",
+  "DEMİRCİ","YARARLI","ZARARLI","HÜKÜMET","ANAYASA","MAHKEME","MİNİBÜS","TRAKTÖR","KAVURMA","BAKLAVA",
+  "KADAYIF","GÖRÜNÜM","ÖLÜMSÜZ","SEÇENEK","ÇALIŞMA","DÜŞÜNME","YANILMA","SIĞINMA","İSTEMEK","İZLEMEK",
+  "TANIMAK","UĞRAMAK","YÜRÜMEK","ANLAMAK","UNUTMAK","ANNELİK","BABALIK","ÇOCUKÇA","ORMANLI","GEMİCİ",
+  "MÜZİKAL","AKIŞKAN","PATATES","DÜRÜSTLÜK","ÇELİMSİZ","KAPIŞMA","ÖĞRETMEN","ÇALIŞKAN","SABAHÇI","SÜRÜNME",
+  {w:"OKUYUCU",h:"Okuyarak bir metni algılayan kişi"},
+  "OKUYUCU","YÖNLEME","ÇEKILME","YARATICI","KORUYUCU","GEÇIRME","TUTUNMA","OTURMA","SOLUMA","AÇILMA",
+];
+
+// Havuz kelimelerini hint ile eşleştir (hint bilinmiyorsa boş string kullan)
+const HINTS_5 = {
+  "KALEM":"Yazmak için kullanılan silindir biçimli araç",
+  "ARABA":"Dört tekerlekli motorlu kara taşıtı",
+  "KİTAP":"Ciltli ya da ciltsiz sayfalardan oluşan yayın",
+  "BULUT":"Su buharının gökyüzünde yoğunlaşmasıyla oluşan beyaz kütle",
+  "ASLAN":"Afrika ve Asya'da yaşayan büyük yırtıcı kedi türü",
+  "SABAH":"Güneşin doğmasıyla başlayan günün ilk dilimi",
+  "KAHVE":"Kavrulmuş çekirdekten yapılan sıcak içecek",
+  "ELMAS":"Dünyanın en sert maddesi; değerli süs taşı",
+  "ORMAN":"Ağaç ve çalılarla kaplı geniş doğal alan",
+  "PERDE":"Pencereyi ya da sahneyi kapatan kumaş örtü",
+  "LİMON":"Sarı renkli ekşi tadıyla tanınan turunçgil meyvesi",
+  "CEKET":"Yaka ve düğmeli üste giyilen kısa giysi",
+  "ŞEKER":"Bitkilerden elde edilen tatlı madde",
+  "GÜNEŞ":"Dünya'nın döndüğü ışık ve ısı veren yıldız",
+  "DENİZ":"Karaları çevreleyen büyük tuzlu su kütlesi",
+  "MUTLU":"İçten sevinç ve huzur duyan; neşeli",
+  "YILAN":"Bacaksız uzun gövdeli pullu sürüngen",
+  "ÇADIR":"Bez ya da naylon örtüden yapılan portatif barınak",
+  "TAHTA":"Ağaçtan elde edilen yassı ve düz malzeme",
+  "KÖPEK":"İnsanın en eski evcil hayvanı; sadakatiyle bilinir",
+  "KADIN":"Yetişkin dişi insan","ERKEK":"Yetişkin eril insan",
+  "ÇOCUK":"Ergenlik çağına henüz ulaşmamış küçük insan",
+  "ŞEHİR":"Nüfus yoğunluğu yüksek büyük yerleşim birimi",
+  "KÖPRÜ":"İki yakayı birbirine bağlayan yapı",
+  "NEHİR":"Sürekli akan denize ya da göle ulaşan büyük su yolu",
+  "ÇİÇEK":"Bitkilerde üreme organı; rengi ve kokusuyla sevilen bölüm",
+  "BAHÇE":"Evin yakınındaki ağaç ve çiçeklerin bulunduğu alan",
+  "KILIÇ":"Uzun keskin bıçaklı savaş silahı",
+  "YÜZÜK":"Parmağa takılan genellikle değerli taşlı süs halkası",
+  "ÇANTA":"Eşya taşımaya yarayan tutamaçlı kap",
+  "ÇORAP":"Ayağa giyilen ince kıyafet","TABAK":"Yemek yemeye ve servis yapmaya yarayan düz kap",
+  "ÇATAL":"Yemek yemekte kullanılan dişli araç",
+  "KAŞIK":"Sıvı gıdaları almaya yarayan saplı mutfak aleti",
+  "BIÇAK":"Kesici bıçağı olan saplı mutfak ya da el aleti",
+  "FIRIN":"Yüksek ısıyla yiyecek pişirilen kapalı mutfak aleti",
+  "TUZAK":"Hayvan yakalamaya ya da birini kandırmaya yönelik gizli düzen",
+  "KUZEY":"Pusulada N harfiyle gösterilen yön",
+  "GÜNEY":"Pusulada S harfiyle gösterilen yön",
+  "HAYAT":"Canlının var olma süreci; yaşam",
+  "SABIR":"Güçlüklere dayanma gücü; metanet",
+  "BAHAR":"Kıştan sonra yazdan önce gelen mevsim",
+  "YAZAR":"Yazarlık yapan edebi eserler kaleme alan kişi",
+  "KURAL":"Uyulması gereken düzen ya da ilke",
+  "SALON":"Evin en geniş misafir ağırlanan odası",
+  "SOĞUK":"Sıcaklığı düşük olan","SERİN":"Hafif soğuk ferahlatıcı sıcaklıkta olan",
+  "TEMİZ":"Kir ya da pislik bulunmayan; pak",
+  "TATLI":"Şeker ya da bal gibi hoş bir tada sahip",
+  "TUZLU":"İçinde tuz barındıran","HIZLI":"Az zamanda çok yol alan; süratli",
+  "YAVAŞ":"Az ilerleme kaydeden; hızın karşıtı",
+  "YAKUT":"Kırmızı renkli değerli korindon taşı",
+  "KEMAN":"Yay ile çalınan dört telli klasik çalgı aleti",
+  "DAVUL":"İki taraflı zarla kaplı tokmakla vurulan büyük çalgı",
+  "DALGA":"Suyun yüzeyinde oluşan hareket",
+  "KAYIK":"Küçük genellikle kürekle ilerleyen tekne",
+  "FENER":"Işık kaynağı içeren taşınabilir aydınlatma aracı",
+  "KANAT":"Kuşlarda uçmaya yarayan uzantı",
+  "TAVAN":"Odanın üst yüzeyi","TABAN":"Bir şeyin alt yüzeyi; zemin",
+  "DUVAR":"Bina içi ya da dışını çeviren dikey yapı elemanı",
+  "YATAK":"Uyumak için kullanılan şilteli mobilya",
+  "HAVLU":"Vücudu kurulamaya yarayan bez",
+  "SABUN":"Yıkama ve temizlik için kullanılan köpüklü madde",
+  "TARAK":"Saçı düzeltmek için kullanılan dişli araç",
+  "MAKAS":"İki bıçaklı kesme aleti",
+  "TORBA":"Bez ya da naylon gibi malzemeden yapılmış büyükçe kap",
+  "SEPET":"Hasır ya da söğüt dalından örülmüş taşıma kabı",
+  "ÇELİK":"Demir ve karbondan elde edilen sert alaşım",
+  "BAKIR":"Kırmızımsı elektrik iletkenliğiyle tanınan metal",
+  "DEMİR":"Gri renkli manyetik özellikli metal",
+  "ALTIN":"Sarı renkli değerli ve paslanmaz metal",
+  "GÜMÜŞ":"Parlak beyaz değerli ve iletken metal",
+  "EKMEK":"Un su ve maya ile yapılan temel besin",
+  "PİLAV":"Yağda kavrulup suyla pişirilen pirinç ya da bulgur yemeği",
+  "ÇORBA":"Sebze et ya da tahılın suda pişirilmesiyle yapılan sıvı yemek",
+  "KAVUN":"Sarı-turuncu kabuklu tatlı ve sulu yaz meyvesi",
+  "ARMUT":"Aşağısı şişkin tatlı ve sulu meyve",
+  "KİRAZ":"Küçük kırmızı ya da siyah sert çekirdekli meyve",
+  "SOĞAN":"Keskin koku ve tadıyla bilinen katmanlı sebze",
+  "BİBER":"Yakıcı ya da tatlı meyveli sebze",
+  "ÇİLEK":"Küçük kırmızı tatlı-ekşi yaz meyvesi",
+  "KAVAK":"Hızlı büyüyen ince gövdeli boylu ağaç türü",
+  "KARGA":"Siyah tüylü zeki ve gürültülü kuş türü",
+  "ÖRDEK":"Yassı gagalı yüzen su kuşu",
+  "TAVUK":"Uçamayan evcil kümes hayvanı",
+  "BALIK":"Suda yaşayan solungaçlı omurgalı hayvan",
+  "YUNUS":"Zeki dostane ve hızlı yüzen deniz memelisi",
+  "ÇAKIL":"Nehir ya da deniz kıyısında bulunan yuvarlak ufak taş",
+  "PINAR":"Yerden kaynayan tatlı su",
+  "ÇAYIR":"Kısa otlarla kaplı düz ve geniş yeşil alan",
+  "TABLO":"Tuval ya da mukavvaya yapılmış çerçeveli resim",
+  "MOTOR":"Enerjiyi mekanik harekete dönüştüren makine",
+  "KEMİK":"İskeletin sert ve kireçli yapı taşı",
+  "BOĞAZ":"Ağız ile mideyi birleştiren kanal",
+  "BOYUN":"Baş ile gövdeyi birleştiren beden bölümü",
+  "BİLEK":"El ile kolun birleştiği ince eklem bölgesi",
+  "KULAK":"İşitme ve denge organı",
+  "HALAY":"Zincir biçiminde halkalaşarak yapılan halk dansı",
+  "ZURNA":"Güçlü ve tiz tonu olan nefesli halk çalgısı",
+  "MISIR":"Uzun koçanlı sarı ya da beyaz taneli tahıl bitkisi",
+  "NOHUT":"Yuvarlak krem renkli baklagil türü besin",
+  "DOĞAN":"Hızlı uçan av kuşu olarak yetiştirilen yırtıcı kuş",
+  "HİNDİ":"Büyük gövdeli kırmızı sallaçlı evcil kümes hayvanı",
+  "PAMUK":"Yumuşak beyaz ince liflerden oluşan tarım bitkisi",
+  "TURŞU":"Sirke ya da tuzlu suda bekletilerek hazırlanan sebze ya da meyve",
+  "CEVİZ":"Sert kabuklu beyin biçimli içli yemiş",
+  "KAYAÇ":"Doğal süreçlerle oluşmuş katı jeolojik malzeme",
+  "YEŞİL":"Doğanın rengi; mavi ile sarının karışımından oluşan renk",
+  "BEYAZ":"Tüm ışığı yansıtan renk; karın rengi",
+  "PEMBE":"Kırmızı ile beyazın karışımından oluşan açık ton renk",
+  "KUŞAK":"Bel çevresine bağlanan uzun bez; nesil dönem anlamında da",
+  "BÜYÜK":"Boyut yaş ya da önem bakımından fazla olan; iri",
+  "KÜÇÜK":"Boyut ya da yaş bakımından az olan; ufak",
+};
+
+const HINTS_6 = {
+  "KAPLAN":"Sarı-turuncu üzerine siyah çizgili büyük yırtıcı kedi",
+  "MUTFAK":"Yemek hazırlamak ve pişirmek için düzenlenmiş oda",
+  "MERMER":"Sert ve ağır doğal taş; yapı ve heykel malzemesi",
+  "SANDIK":"Ahşap ya da metalden kapağı olan büyük saklama kutusu",
+  "CÖMERT":"İyilik etmekten kaçınmayan eli açık kimse",
+  "BARDAK":"İçecek koymaya yarayan cam ya da plastikten kap",
+  "KAPTAN":"Gemi uçak ya da takımı yöneten yetkili kişi",
+  "MİSKET":"Çocukların yerde oynadığı küçük renkli cam top",
+  "ÇARŞAF":"Yatağın üstüne serilen ya da vücudu örten büyük bez parçası",
+  "KARPUZ":"Yeşil kabuklu kırmızı ve sulu yaz meyvesi",
+  "GÖZLEM":"Bir olguyu dikkatle inceleyip izleme eylemi",
+  "YELKEN":"Rüzgarın etkisiyle tekneyi hareket ettiren bez parça",
+  "KUZGUN":"Tamamen siyah tüylü büyük bir karga türü kuş",
+  "ÇEYREK":"Bir bütünün dörtte biri",
+  "MAYMUN":"Primat takımından insana akraba zeki hayvan",
+  "SERVET":"Çok miktarda para ve mülk; büyük zenginlik",
+  "MAHKUM":"Suçlu bulunarak ceza verilen kimse",
+  "KEMENT":"Bir ucu ilmekli ip; hayvan yakalamada kullanılır",
+  "BAHANE":"Gerçek nedeni gizlemek için öne sürülen yapay gerekçe",
+  "NEFRET":"Birinden duyulan yoğun antipati; kin",
+  "DÜŞMAN":"Birine zarar vermeyi isteyen kişi ya da güç",
+  "OYUNCU":"Sahneye çıkan film ya da tiyatroda rol üstlenen sanatçı",
+  "DOKTOR":"Tıp eğitimi almış hastalıkları teşhis eden kişi",
+  "AVUKAT":"Mahkemede müvekkili savunan hukuk kişisi",
+  "BERBER":"Saç ve sakal kesen kişi ya da bu işi yapılan yer",
+  "SÖZLÜK":"Kelimeleri alfabetik sıraya göre açıklayan eser",
+  "GÖMLEK":"Düğmeli yakası olan üste giyilen temel kıyafet",
+  "ELBISE":"Vücudu örten genellikle tek parça giysi",
+  "KRAVAT":"Gömleğin yakasına bağlanan değişik renk ve desende uzun bez",
+  "TERLİK":"Ev içinde giyilen topuksuz ve rahat ayakkabı türü",
+  "MİNDER":"Oturma ya da yatma için kullanılan pamuk dolu yastık",
+  "KANEPE":"Birkaç kişinin yan yana oturabileceği büyük ve rahat koltuk",
+  "DÜRÜST":"Doğru sözlü ve güvenilir; iki yüzlülükten uzak",
+  "YALNIZ":"Tek başına kimsesiz; yalnızlık içinde olan",
+  "YORGUN":"Güç harcayarak bitkin düşmüş; tükenmiş",
+  "BECERİ":"Bir işi yetenekle yapabilme yeteneği",
+  "ENERJİ":"İş yapabilme kapasitesi; canlılık güç",
+  "REÇETE":"Doktorun ilaç ya da tedavi yöntemini yazdığı belge",
+  "BANDAJ":"Yara ya da kırığı sarmak için kullanılan esnek bez şerit",
+  "MEYDAN":"Birçok yolun birleştiği geniş ve açık kentsel alan",
+  "BULVAR":"Ağaçlıklı ve geniş araç trafiğine açık kentsel cadde",
+  "KİLİSE":"Hristiyanların ibadet ettiği yapı",
+  "MİNARE":"Caminin yanındaki ezan okunan ince ve uzun kule",
+  "TURİST":"Gezme dinlenme ya da kültürel amaçla seyahat eden kimse",
+  "GÜÇLÜK":"Aşılması zor olan durum ya da engel; zorluk",
+  "MAKARA":"İp ya da kablo sarmaya yarayan ortası oyuk silindir",
+  "PEYNİR":"Sütün mayalanıp preslenmesiyle elde edilen süt ürünü",
+  "YOĞURT":"Süte bakteri kültürü eklenerek elde edilen fermente süt ürünü",
+  "ZEYTİN":"Küçük yağlı yeşil ya da siyah Akdeniz meyvesi",
+  "FISTIK":"Küçük çıtır ve yağlı yemiş",
+  "PANCAR":"Kırmızı yuvarlak köklü sebze",
+  "LAHANA":"Geniş yapraklı küresel biçimli yeşil ya da mor sebze",
+  "BUĞDAY":"Un ve ekmek yapımında kullanılan temel tahıl bitkisi",
+  "PİRİNÇ":"Asya mutfağının temel tahılı; pilavın ham maddesi",
+  "TARÇIN":"Hoş kokulu kahverengi iç kabuğundan elde edilen baharat",
+  "KİMYON":"Küçük tohumlu keskin kokulu baharatlı bitki",
+  "ZENGİN":"Çok para ve mülk sahibi; varlıklı varsıl",
+  "SEVİNÇ":"Mutluluk veren bir olayın ardından duyulan coşkulu duygu",
+  "HAYRAN":"Bir kişi ya da şeye karşı derin beğeni duyan kimse",
+  "MEŞGUL":"Bir işle uğraşan vakti dolu olan",
+  "DİKKAT":"Zihni bir şey üzerinde yoğunlaştırma; özen",
+  "HAFIZA":"Geçmiş yaşantıları depolama ve hatırlama yeteneği",
+  "HEYKEL":"Taş maden ya da kilden yapılan üç boyutlu sanat eseri",
+  "KONSER":"Müzisyen ya da topluluğun canlı müzik icra ettiği gösteri",
+  "PATRON":"İşveren ya da işletme sahibi; iş yeri amiri",
+  "BORÇLU":"Birine borcu olan; ödeme yükümlülüğü bulunan kişi",
+  "MARKET":"Çeşitli malların teşhir edilerek satıldığı büyük mağaza",
+  "BAKKAL":"Temel gıda ve günlük ihtiyaç maddelerini satan küçük dükkân",
+  "PARFÜM":"Güzel kokan alkolde çözünen koku karışımı; esans",
+  "RÜZGAR":"Yatay yönde hareket eden hava akımı; esen yel",
+  "YAĞMUR":"Bulutlardan yer yüzüne düşen su damlaları",
+  "DEPREM":"Yer kabuğundaki levha hareketleriyle oluşan sarsıntı",
+  "YANGIN":"Kontrolsüz büyüyen ateş felaketi",
+  "SALGIN":"Hızla yayılan bulaşıcı hastalık",
+  "MAĞARA":"Kaya içinde doğal olarak oluşmuş büyük boşluk",
+  "KÖRFEZ":"Kara içine girmiş ağzı dar olmayan deniz uzantısı",
+  "KAYNAK":"Suyun yerden fışkırdığı nokta; bir şeyin çıktığı yer",
+  "ÖFKELI":"Kızgın sinirli; öfke içinde olan",
+  "TEMBEL":"Çalışmaktan kaçınan üşengeç; miskin",
+  "PARLAK":"Işığı yansıtan pırıltılı; zeki ve başarılı anlamında da",
+  "GEÇMİŞ":"Daha önce yaşanmış olan zaman ve olaylar; mazi",
+  "ŞELALE":"Yüksekten düşen çağlayan su kütlesi",
+  "MEVSİM":"Yılın dörde bölünmesinden elde edilen dönem",
+  "KASABA":"Şehirden küçük köyden büyük yerleşim birimi",
+  "KAMYON":"Ağır yük taşımaya yarayan büyük motorlu taşıt",
+  "OTOBÜS":"Çok sayıda yolcu taşıyan büyük karayolu taşıtı",
+  "GÜNDÜZ":"Güneşin gökyüzünde bulunduğu aydınlık zaman dilimi",
+  "KAPALI":"Açık olmayan; kapatılmış örtülmüş durumdaki",
+  "MUTLAK":"Koşulsuz sınırsız; kesin olarak gerçek olan",
+  "CENNET":"Dini inançlarda mutlu ruhların gittiği mükemmel yer",
+  "LÜZUM":"Gerek gereklilik; bir şeyin olması zorunluluğu",
+  "KALKAN":"Savaşta savunmada kullanılan el tutmaçlı koruyucu",
+  "MATKAP":"Delik açmaya yarayan dönerek çalışan el aleti",
+  "KANYON":"Nehrin oyduğu derin ve sarp kayalık vadi",
+  "ÇIĞLIK":"Yüksek sesle korku ya da acıyla çıkarılan keskin ses",
+};
+
+const HINTS_7 = {
+  "TİYATRO":"Oyunların sahnelenerek izleyiciye sunulduğu yapı ya da sanat dalı",
+  "TENCERE":"Yemek pişirmeye yarayan iki kulplu derin kap",
+  "HAREKET":"Bir cismin konumunu değiştirmesi; eylem kıpırdanma",
+  "KELEBEK":"Pullu renkli ve zarif kanatlara sahip böcek",
+  "ARMAĞAN":"Birini sevindirmek için sunulan hediye",
+  "YÜRÜYÜŞ":"Belirli bir tempo ve amaçla yapılan yürüme etkinliği",
+  "BÖLÜNME":"Bir şeyin parçalara ayrılması; matematik bölme işlemi",
+  "ÇÖKÜNTÜ":"Bir şeyin çökmesiyle oluşan çukur ya da düşüş durumu",
+  "KAVUŞMA":"Ayrı olan iki kişi ya da şeyin bir araya gelmesi",
+  "BULUŞMA":"Önceden kararlaştırılmış yerde bir araya gelme",
+  "FABRİKA":"Makinelerle seri üretim yapılan büyük üretim tesisi",
+  "LOKANTA":"Yemek pişirip müşterilere satan halka açık yemek yeri",
+  "HASTANE":"Hastaların muayene ve tedavi edildiği büyük sağlık kurumu",
+  "ÇİÇEKÇİ":"Çiçek yetiştirip satan kişi ya da bu işin yapıldığı dükkan",
+  "ARKADAŞ":"Dostluk ve yakın ilişki içinde olunan kimse; dost",
+  "GELİŞME":"Bir şeyin daha iyi bir hâle doğru değişmesi; ilerleme",
+  "SEVGİLİ":"Birinin çok sevdiği kişi; romantik partner",
+  "GÜRÜLTÜ":"Kulağa hoş gelmeyen rahatsız edici yüksek ses",
+  "YENİLGİ":"Bir yarışma ya da savaşta kaybeden tarafın durumu",
+  "BULMACA":"Zekâyı ve bilgiyi sınayan cevaplanması gereken bulmaca",
+  "SİYASET":"Devlet yönetimi ve politikayla ilgili faaliyet alanı",
+  "EKONOMİ":"Bir toplumun üretim tüketim ve dağılım süreçlerinin bütünü",
+  "FOLKLOR":"Bir topluluğun sözlü edebiyat dans ve geleneklerini inceleyen dal",
+  "GELENEK":"Kuşaktan kuşağa aktarılan toplumun benimsediği uygulama",
+  "ŞARKICI":"Şarkı söyleyen sanatçı; solist",
+  "SEYAHAT":"Uzak yerlere gitmek amacıyla yapılan yolculuk; gezi",
+  "MANZARA":"Belirli bir bakış açısından görülen doğal ya da kentsel görünüm",
+  "GENÇLİK":"Hayatın genç olunduğu dönemi; canlılık ve enerji dolu evre",
+  "DOSTLUK":"İki kişi arasındaki güvenli samimi ve süregelen ilişki",
+  "YABANCI":"Başka bir ülkeden ya da yöreden gelen; tanımadık kişi",
+  "ÖĞRENCİ":"Okula giden ders alan eğitim sürecinde bulunan kişi",
+  "SANATÇI":"Resim müzik tiyatro gibi sanat dallarında üretim yapan kişi",
+  "GİZEMLİ":"İçini tam olarak anlamak güç olan; esrarlı sırlı",
+  "HUZURLU":"İç rahatlığı olan gerginliğin olmadığı; sakin",
+  "UMUTSUZ":"Umudunu yitirmiş; kurtuluş ya da çözüm beklemeyen",
+  "SORUMLU":"Bir işin sonuçlarından hesap verebilecek durumda olan",
+  "HOŞGÖRÜ":"Farklı düşünce ve davranışlara anlayış göstermek; tolerans",
+  "GÖKYÜZÜ":"Bulutların yıldızların ve güneşin bulunduğu açık uzay",
+  "GÜNEŞLİ":"Güneşin açıkça göründüğü aydınlık hava koşulu",
+  "BULUTLU":"Gökyüzünün bulutlarla kaplı olduğu hava koşulu",
+  "ANLAŞMA":"Taraflar arasında uzlaşılan sözleşme ya da uyum",
+  "ÇATIŞMA":"Karşıt güçlerin birbirine girmesi; çarpışma anlaşmazlık",
+  "COŞKULU":"Heyecan ve enerji dolu; coşkuyla hareket eden",
+  "ÖZGÜVEN":"Kişinin kendine duyduğu güven duygusu",
+  "ÇEŞİTLİ":"Birden fazla türden oluşan; çok farklı seçenekler sunan",
+  "ÇİFTLİK":"Tarım ve hayvancılık yapılan geniş arazi ve yapıları olan yer",
+  "KİTAPÇI":"Kitap satan kişi ya da dükkan; sahaf",
+  "DEMİRCİ":"Demiri ısıtıp şekillendirerek alet yapan zanaatkâr",
+  "YARARLI":"Fayda sağlayan; işe yarayan kullanışlı",
+  "ZARARLI":"Zarar veren; sağlık ya da çevreye olumsuz etkisi olan",
+  "HÜKÜMET":"Devleti yönetmekle görevli bakanlıklardan oluşan kurul",
+  "ANAYASA":"Devletin temel yapısını ve vatandaşların haklarını düzenleyen yasa",
+  "MAHKEME":"Davaları görüp karara bağlayan yargı organı",
+  "MİNİBÜS":"Orta büyüklükte on beşe kadar yolcu taşıyan araç",
+  "TRAKTÖR":"Tarım arazilerinde çalışmaya yarayan güçlü ve ağır araç",
+  "KAVURMA":"Yağda ya da kendi yağında kızartılarak hazırlanmış et yemeği",
+  "BAKLAVA":"İnce yufka arasına ceviz ya da fıstık konularak pişirilen tatlı",
+  "KADAYIF":"İnce tel hamurundan yapılan şerbetli geleneksel Türk tatlısı",
+  "GÖRÜNÜM":"Bir şeyin dışarıdan fark edilen biçimi ve görüntüsü",
+  "ÖLÜMSÜZ":"Ölmeyecek olan; kalıcı sonsuz tarihe geçen",
+  "SEÇENEK":"Birden fazla olasılık arasından birini seçme fırsatı; alternatif",
+  "ÇALIŞMA":"Bir amaç uğruna emek harcama; uğraş verme",
+  "DÜŞÜNME":"Zihinde işlemlerin yapılması; akıl yürütme eylemi",
+  "YANILMA":"Yanlış düşünme ya da hata yapma; yanılgıya düşme",
+  "İSTEMEK":"Bir şeyi elde etmek ya da gerçekleşmesini arzu etmek",
+  "İZLEMEK":"Bir şeyi dikkatle ve takiple seyretmek; gözlemlemek",
+  "TANIMAK":"Daha önce görüp bildiği kişi ya da şeyi fark etmek",
+  "ANLAMAK":"Bir şeyin ne demek istediğini kavramak; idrak etmek",
+  "UNUTMAK":"Daha önce bilinenin zihinden silinmesi; hatırlayamamak",
+  "MÜZİKAL":"Müziği ön planda tutan sahne gösterisi",
+  "PATATES":"Toprak altında yetişen nişastalı yuvarlak sebze",
+  "ÇÖZÜNME":"Katı bir maddenin sıvı içinde dağılıp erimesi",
+  "GÜVENLİ":"Güvende olan ya da güven veren; tehlikesiz emniyetli",
+  "YÖNELME":"Bir yöne ya da amaca doğru gitme",
+  "OKUYUCU":"Okuyarak bir metni algılayan kişi",
+};
+
+// ═══════════════════════════════════════════════════════
+//  TANIM SORUSU HAVUZU — 100+ kelime, random seçilir
+// ═══════════════════════════════════════════════════════
+const POOL_DEF = [
+  {w:"KAHRAMAN",   h:"Cesaret ve fedakârlığıyla öne çıkan; bir yapıtın baş karakteri"},
+  {w:"GÖKKUŞAĞI",  h:"Yağmur sonrası güneş ışığının su damlacıklarında kırılmasıyla oluşan yedi renkli yay"},
+  {w:"ÖZGÜRLÜK",   h:"Baskı olmadan düşünme konuşma ve hareket etme hakkı"},
+  {w:"MUTLULUK",   h:"İstek ve beklentilerin karşılanmasıyla duyulan derin sevinç ve huzur"},
+  {w:"BAŞARILI",   h:"Giriştiği işi iyi sonuçlandıran; amacına ulaşmış kimse"},
+  {w:"DAYANIŞMA",  h:"Ortak çıkar ve duygularla birbirine bağlı olma; yardımlaşma ruhu"},
+  {w:"İNSANLIK",   h:"İnsan soyunun tümü; insanca davranış ve erdem"},
+  {w:"MERHAMET",   h:"Başkasının acısını içinde hissedip yardım etme duygusu; şefkat"},
+  {w:"BARIŞÇIL",   h:"Barışı seven saldırganlıktan uzak; kavgasız uyumlu"},
+  {w:"GİRİŞKEN",   h:"İnisiyatif kullanan; cesurca yeni şeyler deneyen kişi"},
+  {w:"YARATICI",   h:"Yeni ve özgün şeyler ortaya koyan; yaratma gücüne sahip"},
+  {w:"DÜRÜSTLÜK",  h:"Doğru sözlü ve güvenilir olma; yalan ve aldatmadan uzak durma"},
+  {w:"MACERALI",   h:"Heyecan ve tehlike içeren; serüvenlerle dolu"},
+  {w:"GELENEKSEL", h:"Geleneklere dayanan ya da geleneklerden gelen; köklü"},
+  {w:"SORUMLULUK", h:"Bir şeyin sonuçlarından hesap verebilme yükümlülüğü"},
+  {w:"YETENEKLİ",  h:"Bir şeyi doğuştan gelen ya da kazanılmış güçle yapabilen"},
+  {w:"GÜVENILIR",  h:"Güven duyulabilecek; sözünde duran dürüst kimse"},
+  {w:"SABAHLEYIN",  h:"Sabah vaktinde; günün ilk saatlerinde"},
+  {w:"ÇALIŞKAN",   h:"İşe önem veren emek harcamaktan kaçınmayan; gayretli"},
+  {w:"PAYLAŞIM",   h:"Bir şeyi başkalarıyla bölüşme; birlikte kullanma eylemi"},
+  {w:"SEVIMLI",    h:"Sevgi ve şefkat uyandıran; görünüşte ve davranışta hoş olan"},
+  {w:"NEŞELI",     h:"İçi açık güleç ve canlı; sevinçle dolu"},
+  {w:"ANLAYIŞLI",  h:"Başkasının durumunu ve duygularını kavrayan; hoşgörülü"},
+  {w:"GÜÇLÜ",      h:"Kuvvetli; beden ya da ruh açısından dayanıklı olan"},
+  {w:"DÜŞÜNCELI",  h:"Başkalarını ve sonuçları göz önünde bulunduran; dikkatli"},
+  {w:"GÜVENLIK",   h:"Tehlikeden korunma durumu; emniyet"},
+  {w:"ADALET",     h:"Hak ve hukuka uygun davranma; herkese hakkını verme ilkesi"},
+  {w:"CESARET",    h:"Tehlikeli ya da zor şeylere korkmadan girişme gücü"},
+  {w:"UMUT",       h:"Bir şeyin gerçekleşeceğine duyulan inanç; iyimserlik"},
+  {w:"SEVINÇ",     h:"İçten gelen sevinç ya da memnuniyet duygusu"},
+  {w:"VICDAN",     h:"Doğruyla yanlışı ayırt eden iç ses; ahlaki bilinç"},
+  {w:"SADAKAT",    h:"Bir kişi ya da değere bağlı kalma; güvenilir olma erdemi"},
+  {w:"HAKİKAT",    h:"Gerçek olan; değişmez doğru"},
+  {w:"DÜŞÜNÜR",    h:"Felsefi ya da derin düşünceler üretiyle tanınan kişi"},
+  {w:"GİZEMLİ",    h:"İçini tam olarak anlamak güç olan; esrarlı sırlı"},
+  {w:"KEHANET",    h:"Geleceği bildirme iddiasında bulunma; kehanette bulunma"},
+  {w:"EFSANE",     h:"Gerçekle hayal karışımı sözlü gelenek ürünü anlatı"},
+  {w:"MASAL",      h:"Olağanüstü olayları anlatan çoğunlukla çocuklara yönelik sözlü anlatı"},
+  {w:"DESTAN",     h:"Toplumların yiğitlik ya da kuruluş hikâyelerini anlatan uzun şiir ya da anlatı"},
+  {w:"ŞIIR",       h:"Dil ve imgelem yoluyla duygu ve düşünceleri aktaran kısa edebi tür"},
+  {w:"ROMAN",      h:"Uzun soluklu kurgusal anlatı türü; karmaşık bir olay örgüsü içerir"},
+  {w:"TİYATRO",    h:"Sahne sanatı; oyuncuların izleyiciler önünde canlandırma yaptığı gösteri"},
+  {w:"OPERA",      h:"Müzik ve sahne sanatını birleştiren tümü şarkıyla söylenen gösteri türü"},
+  {w:"BALE",       h:"Müzik eşliğinde gerçekleştirilen klasik Batı dans sanatı"},
+  {w:"HEYKEL",     h:"Üç boyutlu biçimlerin taş maden ya da ahşaptan yapılan plastik sanat eseri"},
+  {w:"RESİM",      h:"Renk ve çizgiyle yüzey üzerinde gerçekliği ya da hayal gücünü yansıtan sanat"},
+  {w:"MİMARİ",     h:"Yapıların tasarımı inşası ve estetik boyutlarını inceleyen sanat ve bilim"},
+  {w:"ARKEOLOJİ",  h:"Geçmiş uygarlıkları kazı ve buluntularla araştıran bilim dalı"},
+  {w:"FELSEFİ",    h:"Felsefeye ait ya da felsefi düşünce içeren; derin anlam taşıyan"},
+  {w:"MATEMATİK",  h:"Sayılar şekiller ve mantıksal ilişkileri inceleyen temel bilim dalı"},
+  {w:"FİZİK",      h:"Madde enerji ve bunların etkileşimini inceleyen temel doğa bilimi"},
+  {w:"KİMYA",      h:"Maddelerin yapısı bileşimi ve dönüşümlerini inceleyen doğa bilimi"},
+  {w:"BİYOLOJİ",   h:"Canlı varlıkları yapıları ve yaşam süreçleriyle inceleyen bilim dalı"},
+  {w:"COĞRAFİ",    h:"Coğrafyaya ait ya da yeryüzünün yer ve bölge özelliklerini ilgilendiren"},
+  {w:"TARİHSEL",   h:"Tarihe ait ya da tarih içinde yer almış olan; geçmişle ilgili"},
+  {w:"EKONOMİK",   h:"Ekonomiyle ilgili; üretim ve tüketim süreçleriyle bağlantılı"},
+  {w:"SOSYALİZM",  h:"Üretim araçlarının topluma ait olmasını savunan siyasi ve ekonomik öğreti"},
+  {w:"DEMOKRASİ",  h:"Halkın kendi kendini yönettiği ya da yöneticileri seçtiği siyasi sistem"},
+  {w:"MONARŞİ",    h:"Devletin tek bir kişi tarafından yönetildiği yönetim biçimi"},
+  {w:"CUMHURİYET", h:"Egemenliğin millete ait olduğu seçimle yöneticilerin belirlendiği yönetim"},
+  {w:"PARLAMENTO", h:"Yasama işlevini üstlenen seçilmiş üyelerden oluşan siyasi organ"},
+  {w:"MAHKEMELİK", h:"Mahkemeye taşınmış ya da taşınabilecek nitelikte olan"},
+  {w:"SÖZLEŞME",   h:"İki ya da daha fazla taraf arasında yapılan bağlayıcı yazılı anlaşma"},
+  {w:"KALIBURSUZ", h:"..."},/* placeholder */
+  {w:"UYGULAMA",   h:"Teorik bilgiyi pratiğe döken; bir programın çalışan hâli"},
+  {w:"KURALLAR",   h:"Bir düzeni ya da durumu belirleyen çoğul ilke ve normlar bütünü"},
+  {w:"SÜRDÜRME",   h:"Bir durumu ya da eylemi kesintisiz devam ettirme"},
+  {w:"BULGUSU",    h:"Araştırma ya da inceleme sonucunda elde edilen veri ya da sonuç"},
+  {w:"MESAJı",     h:"İletişim yoluyla aktarılan haber düşünce ya da duygu"},
+  {w:"ORGANİZMA",  h:"Kendi kendine yaşayabilen bağımsız canlı varlık"},
+  {w:"ENERJİ",     h:"İş yapabilme kapasitesi; canlılık güç hareket kaynağı"},
+  {w:"MİMARLIK",   h:"Yapıların tasarım inşa ve çevre düzenlemesini kapsayan sanat ve meslek"},
+  {w:"SURATİNDE",  h:"Birinin yüzünde ya da hızında (mecazi anlam: çabuk tepki)"},
+  {w:"AKRONIM",    h:"Birden fazla kelimenin ilk harflerinden oluşturulan kısaltma"},
+  {w:"METAFOR",    h:"Bir kavramı anlatmak için benzetme yoluyla başka bir kavramı kullanan söz sanatı"},
+  {w:"PARADİGMA",  h:"Bir alanı belirleyen temel düşünce çerçevesi; örüntü"},
+  {w:"SONUÇSUZ",   h:"Herhangi bir sonuca ulaşmamış; çözümsüz kalmış"},
+  {w:"SÜREÇSEL",   h:"Bir sürece ait ya da süreç içinde değerlendirilen"},
+  {w:"KAVRAYIŞ",   h:"Zihinde bir şeyi anlama ve içselleştirme yeteneği"},
+  {w:"YAŞANTISAL", h:"Yaşantıya dayanan; kişisel deneyimden edinilen"},
+  {w:"KESINLIK",   h:"Şüpheye yer bırakmayan doğruluk; tartışmasız gerçek"},
+  {w:"GÖRELILIK",  h:"Bir şeyin değerinin koşullara ve bakış açısına göre değişebileceği ilke"},
+  {w:"UFUKSAL",    h:"Ufukla ilgili; geniş bir bakış açısını ya da alanı ifade eden"},
+  {w:"NESNELLİK",  h:"Kişisel görüşten bağımsız; olgulara dayanan yargı ya da yaklaşım"},
+  {w:"ETKİLEŞİM",  h:"İki ya da daha fazla öğenin birbirini karşılıklı etkilemesi"},
+  {w:"YÖNELIM",    h:"Bir amaca ya da hedefe doğru eğilim ya da hareket"},
+  {w:"KAVŞAK",     h:"Birden fazla yolun kesiştiği ya da birleştiği nokta"},
+  {w:"BİLİNÇALTI", h:"Farkında olunmadan zihinsel süreçlerin gerçekleştiği alan"},
+  {w:"ESTETİK",    h:"Güzellik ve sanatsal değerle ilgili felsefi alan ya da sıfat"},
+  {w:"DİNAMİK",    h:"Güç ve hareketle ilgili; değişim içinde olan canlı ya da aktif"},
+  {w:"STATİK",     h:"Hareketsiz ve değişmeyen; durağan ya da sabit"},
+  {w:"SİMGESEL",   h:"Bir şeyi temsil eden ya da sembolik anlam taşıyan"},
+  {w:"YARATICILIK",h:"Yeni özgün ve değerli şeyler üretebilme yeteneği"},
+  {w:"MİRAS",      h:"Geçmişten gelecek nesillere aktarılan maddi ya da manevi değer"},
+  {w:"MIRAS",      h:"Bir kişiden ölümü sonrasında geride kalanlara geçen mal ya da değer"},
+  {w:"GELECEĞİ",   h:"Henüz yaşanmamış olan zaman; ilerisi"},
+  {w:"SENARYO",    h:"Film dizi ya da oyun için yazılan diyalog ve sahne açıklamalarını içeren metin"},
+  {w:"SENFONIK",   h:"Senfoni orkestrası tarafından icra edilen; büyük çaplı müzikle ilgili"},
+  {w:"COŞKU",      h:"Yoğun sevinç ya da heyecan; taşkın duygu"},
+  {w:"ÖZELEŞTIRI", h:"Kişinin kendi tutum ve davranışlarını değerlendirmesi; öz sorgulama"},
+  {w:"FARKİNDALIK",h:"Bir şeyin ya da durumun bilincinde olma; dikkat ve farkındalık hâli"},
+  {w:"SÜRDÜRÜLEBİLIR",h:"Uzun vadede devam ettirilebilen; çevreye ve kaynakları tüketmeden işleyen"},
+  {w:"UYUM",       h:"Birbirine uygun olma; ahenk uygunluk"},
+  {w:"ÇATIŞMA",    h:"Farklı güç ya da fikirlerin karşı karşıya gelmesi; anlaşmazlık ya da çarpışma"},
+  {w:"AŞINALIK",   h:"Bir şeyle çok karşılaşmaktan gelen tanışıklık ya da alışkınlık"},
+];
+
+// ═══════════════════════════════════════════════════════
+//  SABITLER
+// ═══════════════════════════════════════════════════════
+const MAX_ATT   = 5;
+const MAX_ATT_D = 1;
+const TIMER_SEC = 15;  // ← 15 saniye
+const Q_PER_PLAYER = 15;
+const TDK_URL = "https://sozluk.gov.tr/gts?ara=";
+
+// ═══════════════════════════════════════════════════════
+//  OYUN DURUMU
+// ═══════════════════════════════════════════════════════
+let tdkOk = true;
+let numPlayers=1, players=[], playerQueues=[];
+let curPlayerIdx=0, curQIdx=0;
+let curWord="", curHint="", isDef=false;
+let curRow=0, curCol=0, curInput=[];
+let lockedLetters=[];   // index → confirmed-green letter | null
+let over=false, hinted=false, keyClr={}, gridRows=[], busy=false, maxAtt=5;
+let timerInv=null, timeLeft=0;
+
+// ═══════════════════════════════════════════════════════
+//  YARDIMCI: shuffle
+// ═══════════════════════════════════════════════════════
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}
+  return b;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TDK API — kelime araması
+// ═══════════════════════════════════════════════════════
+async function tdkLookup(word){
+  const lower=word
+    .replace(/İ/g,"i").replace(/I/g,"ı").replace(/Ğ/g,"ğ")
+    .replace(/Ü/g,"ü").replace(/Ş/g,"ş").replace(/Ö/g,"ö").replace(/Ç/g,"ç")
+    .toLowerCase();
+  try{
+    const r=await fetch(TDK_URL+encodeURIComponent(lower),{signal:AbortSignal.timeout(4000)});
+    if(!r.ok){tdkOk=false; return null;}
+    const d=await r.json();
+    // Başarılı: [{madde:..., anlam_icerik:[{anlam:...},...]}]
+    if(Array.isArray(d)&&d.length>0){
+      // Birinci anlama dön
+      const anlamlar=d[0]?.anlam_icerik;
+      const hint=(Array.isArray(anlamlar)&&anlamlar.length>0)
+        ? anlamlar[0].anlam?.replace(/<[^>]+>/g,"").trim()
+        : null;
+      return {word:word.toUpperCase(), hint:hint||""};
+    }
+    if(d&&d.error) return null; // bulunamadı
+    return null;
+  }catch(e){tdkOk=false; setTDKUI(false); return null;}
+}
+
+// ═══════════════════════════════════════════════════════
+//  TDK'DAN KELİME SEÇ
+//  Her havuz kelimesini TDK'da ara; TDK'ya erişilemezse
+//  yerel havuzu kullan. Her iki durumda da random seçim.
+// ═══════════════════════════════════════════════════════
+async function buildWordList(len, count, usedWords){
+  // Önce yedek havuzu random karıştır
+  let candidates;
+  if(len===5)      candidates=shuffle(BACKUP_5.filter(w=>typeof w==="string"&&w.length===5));
+  else if(len===6) candidates=shuffle(BACKUP_6.filter(w=>typeof w==="string"&&w.length===6));
+  else             candidates=shuffle(BACKUP_7.filter(w=>typeof w==="string"&&w.length===7));
+
+  // Daha önce kullanılanları çıkar
+  candidates=candidates.filter(w=>!usedWords.has(w));
+
+  if(!tdkOk){
+    // Offline mod: yedek havuzdan random seç
+    const hintMap=len===5?HINTS_5:len===6?HINTS_6:HINTS_7;
+    return candidates.slice(0,count).map(w=>({word:w,hint:hintMap[w]||""}));
+  }
+
+  // Online mod: her aday için TDK'da ara; ilk count adet geçerliyi al
+  const result=[];
+  for(const cand of candidates){
+    if(result.length>=count) break;
+    const info=await tdkLookup(cand);
+    if(info){
+      // TDK'dan gelen anlamı ipucu olarak kullan (kısa kes)
+      const hintRaw=info.hint;
+      const hint=hintRaw.length>80?hintRaw.slice(0,77)+"...":hintRaw;
+      result.push({word:cand, hint:hint||""});
+    }
+    if(!tdkOk) break; // bağlantı gitti, kalan için offline'a düş
+  }
+  // Yeterli sayı çıkmadıysa yedek havuzdan tamamla
+  if(result.length<count){
+    const hintMap=len===5?HINTS_5:len===6?HINTS_6:HINTS_7;
+    const found=new Set(result.map(r=>r.word));
+    for(const cand of candidates){
+      if(result.length>=count) break;
+      if(!found.has(cand)) result.push({word:cand,hint:hintMap[cand]||""});
+    }
+  }
+  return result;
+}
+
+async function buildDefList(count, usedDefs){
+  // Tanım havuzunu random karıştır, kullanılanları çıkar
+  const pool=shuffle(POOL_DEF.filter(e=>!usedDefs.has(e.w||e.word)));
+  return pool.slice(0,count).map(e=>({word:(e.w||e.word).toUpperCase(),hint:e.h||e.hint,isDef:true}));
+}
+
+// ═══════════════════════════════════════════════════════
+//  OYUN BAŞLAT (async — TDK kontrolü içerir)
+// ═══════════════════════════════════════════════════════
+async function startGame(n){
+  numPlayers=n;
+  players=Array.from({length:n},(_,i)=>({name:`${i+1}. Oyuncu`,score:0}));
+  tdkOk=true;
+  setTDKUI(true);
+
+  // Yükleme ekranını göster
+  document.getElementById("startScreen").style.display="none";
+  const ls=document.getElementById("loadScreen"); ls.style.display="flex";
+  setLoadMsg("TDK sözlüğüne bağlanılıyor...","TDK Genel Türkçe Sözlük kontrol ediliyor");
+
+  // TDK bağlantısını test et
+  await tdkLookup("ARABA");
+  if(tdkOk){
+    setLoadMsg("TDK sözlüğünden sorular seçiliyor...","TDK Genel Türkçe Sözlük ✓ bağlı");
+  } else {
+    setLoadMsg("Yerel sözlükten sorular hazırlanıyor...","TDK bağlantısı yok — offline mod");
+  }
+  setTDKUI(tdkOk);
+
+  // Her oyuncuya 4+1+4+1+4+1 = 15 soru, farklı kelimeler
+  // Kullanılan kelimeleri takip et
+  const usedW5=new Set(), usedW6=new Set(), usedW7=new Set(), usedDef=new Set();
+  playerQueues=[];
+
+  for(let i=0;i<n;i++){
+    setLoadMsg(`${i+1}. oyuncunun soruları hazırlanıyor... (${i+1}/${n})`,"");
+    const q5 =await buildWordList(5,4,usedW5);
+    const q6 =await buildWordList(6,4,usedW6);
+    const q7 =await buildWordList(7,4,usedW7);
+    const qd =await buildDefList(3,usedDef);
+    q5.forEach(e=>usedW5.add(e.word));
+    q6.forEach(e=>usedW6.add(e.word));
+    q7.forEach(e=>usedW7.add(e.word));
+    qd.forEach(e=>usedDef.add(e.word));
+    playerQueues.push([...q5,qd[0],...q6,qd[1],...q7,qd[2]]);
+  }
+
+  ls.style.display="none";
+  curPlayerIdx=0; curQIdx=0;
+  buildKB();
+  n>1?showTrans():(showGame(),loadWord(),startTimer());
+}
+
+function setLoadMsg(msg,src){
+  const m=document.getElementById("loadMsg");
+  const s=document.getElementById("loadSourceTxt");
+  if(m) m.textContent=msg;
+  if(s&&src) s.textContent=src;
+}
+
+function setTDKUI(ok){
+  const dot=document.getElementById("tdkDot"),lbl=document.getElementById("tdkLbl");
+  dot.style.background=ok?"var(--green)":"var(--orange)";
+  dot.style.boxShadow=ok?"0 0 5px var(--green)":"0 0 5px var(--orange)";
+  lbl.textContent=ok?"TDK ✓":"TDK ~";
+}
+
+// ═══════════════════════════════════════════════════════
+//  GEÇİŞ EKRANI
+// ═══════════════════════════════════════════════════════
+function showTrans(){
+  document.getElementById("gameScreen").style.display="none";
+  document.getElementById("transitionScreen").style.display="flex";
+  const p=players[curPlayerIdx];
+  const q=playerQueues[curPlayerIdx][curQIdx];
+  const isD=q.isDef||false;
+  const ts=isD?"TANIM SORUSU":`${q.word.length} HARFLİ KELIME`;
+  document.getElementById("transNum").textContent=`${curPlayerIdx+1}. OYUNCU`;
+  document.getElementById("transName").textContent=p.name;
+  document.getElementById("transInfo").textContent=`Soru ${curQIdx+1} / ${Q_PER_PLAYER}  •  ${ts}`;
+  document.getElementById("transScore").textContent=`Mevcut puan: ${p.score}`;
+}
+function beginTurn(){
+  document.getElementById("transitionScreen").style.display="none";
+  showGame();loadWord();startTimer();
+}
+function showGame(){document.getElementById("gameScreen").style.display="flex";}
+
+// ═══════════════════════════════════════════════════════
+//  KELİME YÜKLE
+// ═══════════════════════════════════════════════════════
+function loadWord(){
+  const e=playerQueues[curPlayerIdx][curQIdx];
+  curWord=e.word; curHint=e.hint; isDef=e.isDef||false;
+  maxAtt=isDef?MAX_ATT_D:MAX_ATT;
+  curRow=0;curCol=0;curInput=[];
+  lockedLetters=Array(e.word.length).fill(null);
+  if(!isDef) lockedLetters[0]=e.word[0]; // ilk harf her zaman verilir
+  over=false;hinted=false;busy=false;keyClr={};
+
+  const len=curWord.length;
+  const phase=isDef?"def":len<=5?"5":len===6?"6":"7";
+  document.getElementById("wordLen").textContent=len;
+  document.getElementById("attLeft").textContent=maxAtt;
+  document.getElementById("qNum").textContent=`${curQIdx+1}/${Q_PER_PLAYER}`;
+
+  const p=players[curPlayerIdx];
+  document.getElementById("scoreVal").textContent=p.score;
+  document.getElementById("scorePlabel").textContent=numPlayers>1?p.name:"";
+
+  const badge=document.getElementById("roundBadge");
+  badge.textContent=isDef?"TANIM SORUSU":`TUR ${curQIdx+1}`;
+  badge.className="round-badge"+(isDef?" def-mode":"");
+
+  ["ph5","ph6","ph7"].forEach(id=>document.getElementById(id).classList.remove("active","done"));
+  const qi=curQIdx;
+  if(!isDef){
+    if(phase==="5") phA("ph5");
+    if(phase==="6"){phD("ph5");phA("ph6");}
+    if(phase==="7"){phD("ph5");phD("ph6");phA("ph7");}
+  } else {
+    if(qi===4) phD("ph5");
+    if(qi===9){phD("ph5");phD("ph6");}
+    if(qi===14){phD("ph5");phD("ph6");phD("ph7");}
+  }
+
+  const defB=document.getElementById("defBanner");
+  const legEl=document.getElementById("legendEl");
+  const hintA=document.getElementById("hintArea");
+  if(isDef){
+    defB.classList.add("show");
+    document.getElementById("defText").textContent=curHint;
+    legEl.style.display="none";hintA.style.display="none";
+  } else {
+    defB.classList.remove("show");
+    legEl.style.display="";hintA.style.display="";
+    document.getElementById("hintText").textContent="";
+    document.getElementById("hintBtn").disabled=false;
+    document.getElementById("hintBtn").style.opacity=".6";
+  }
+  document.getElementById("checkOverlay").classList.remove("show");
+  buildGrid();resetKB();
+}
+function phA(id){document.getElementById(id).classList.add("active");}
+function phD(id){document.getElementById(id).classList.add("done");}
+
+// ═══════════════════════════════════════════════════════
+//  TIMER (15 saniye)
+// ═══════════════════════════════════════════════════════
+function startTimer(){
+  clearInterval(timerInv);
+  timeLeft=TIMER_SEC;
+  renderTimer();
+  timerInv=setInterval(()=>{timeLeft--;renderTimer();if(timeLeft<=0){clearInterval(timerInv);onTimerEnd();}},1000);
+}
+function stopTimer(){clearInterval(timerInv);}
+function renderTimer(){
+  const num=document.getElementById("timerNum");
+  const bar=document.getElementById("timerBar");
+  const wrap=document.getElementById("timerWrap");
+  if(!num) return;
+  num.textContent=timeLeft;
+  const pct=(timeLeft/TIMER_SEC)*100;
+  wrap.style.setProperty("--tp",pct+"%");
+  bar.style.width=pct+"%";
+  const warn=timeLeft<=7&&timeLeft>3,danger=timeLeft<=3;
+  num.className="timer-num"+(danger?" danger":warn?" warn":"");
+  bar.className="timer-bar"+(danger?" danger":warn?" warn":"");
+  wrap.className="timer-wrap"+(danger?" danger":warn?" warn":"");
+}
+function onTimerEnd(){
+  if(over||busy) return;
+  const tiles=gridRows[curRow]?.tiles;
+  if(tiles) tiles.forEach((t,c)=>{
+    const isLocked=lockedLetters[c]!==null;
+    if(!isLocked){t.textContent="⏱";t.style.opacity="1";t.style.fontSize="16px";}
+    t.classList.remove("active","filled","pfill","checking","given","locked-green");
+    if(!isLocked) t.classList.add("timeout");
+  });
+  curRow++;
+  document.getElementById("attLeft").textContent=maxAtt-curRow;
+  if(curRow>=maxAtt){setTimeout(()=>showResult("lose",0),400);}
+  else {
+    over=false;
+    // Kilitli harfler değişmez; sadece input ve cursor'ı sıfırla
+    curInput=lockedLetters.map(l=>l);
+    curCol=0;
+    while(curCol<curWord.length && lockedLetters[curCol]!==null) curCol++;
+    setTimeout(()=>fillLockedTiles(curRow),80);
+    updateActive();startTimer();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  GRİD
+// ═══════════════════════════════════════════════════════
+function buildGrid(){
+  const c=document.getElementById("grid");c.innerHTML="";gridRows=[];
+  const len=curWord.length;
+  const tc=len>=8?"tile xs":len>=7?"tile sm":"tile";
+  for(let r=0;r<maxAtt;r++){
+    const rowEl=document.createElement("div");rowEl.className="row";
+    const tiles=[];
+    for(let col=0;col<len;col++){
+      const t=document.createElement("div");t.className=tc;
+      if(isDef){t.textContent=col+1;t.style.opacity=".2";t.style.fontSize="12px";}
+      rowEl.appendChild(t);tiles.push(t);
+    }
+    c.appendChild(rowEl);gridRows.push({el:rowEl,tiles});
+  }
+  // curInput başlangıçta lockedLetters'ın kopyası (null=boş, letter=dolu/kilitli)
+  curInput=lockedLetters.map(l=>l);
+  // İlk boş sütunu bul
+  curCol=lockedLetters.findIndex(l=>l===null);
+  if(curCol===-1) curCol=len;
+  // İlk satırı doldur (kilitli harfler)
+  fillLockedTiles(0);
+  updateActive();
+}
+
+// Belirtilen satıra kilitli (onaylı yeşil) harfleri çiz
+function fillLockedTiles(rowIdx){
+  if(!gridRows[rowIdx]) return;
+  lockedLetters.forEach((letter,c)=>{
+    if(letter===null) return;
+    const t=gridRows[rowIdx].tiles[c];
+    t.textContent=letter;
+    t.style.opacity="1";
+    t.style.fontSize="";
+    t.classList.remove("gray","orange","given","timeout","skipped","pfill","filled","active");
+    t.classList.add("locked-green");
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  KLAVYE
+// ═══════════════════════════════════════════════════════
+const KB_ROWS=[
+  ["E","R","T","Y","U","I","O","P","Ğ","Ü"],
+  ["A","S","D","F","G","H","J","K","L","Ş","İ"],
+  ["SİL","Z","X","C","V","B","N","M","Ö","Ç","GİR"]
+];
+function buildKB(){
+  const kb=document.getElementById("keyboard");kb.innerHTML="";
+  KB_ROWS.forEach(row=>{
+    const rowEl=document.createElement("div");rowEl.className="kb-row";
+    row.forEach(k=>{
+      const btn=document.createElement("button");
+      btn.className="key"+(k==="SİL"||k==="GİR"?" wide":"");
+      btn.textContent=k;btn.dataset.key=k;
+      btn.addEventListener("click",()=>handleKey(k));rowEl.appendChild(btn);
+    });
+    if(row===KB_ROWS[2]){
+      const pass=document.createElement("button");
+      pass.className="key pass-key";pass.textContent="PAS";pass.dataset.key="PASS";
+      pass.addEventListener("click",()=>handlePass());rowEl.appendChild(pass);
+    }
+    kb.appendChild(rowEl);
+  });
+}
+function resetKB(){
+  document.querySelectorAll(".key:not(.pass-key)").forEach(btn=>{
+    const w=btn.textContent==="SİL"||btn.textContent==="GİR";
+    btn.className="key"+(w?" wide":"");
+  });
+}
+function disableKB(yes){document.querySelectorAll(".key").forEach(b=>b.classList.toggle("disabled-all",yes));}
+
+// ═══════════════════════════════════════════════════════
+//  GİRİŞ
+// ═══════════════════════════════════════════════════════
+document.addEventListener("keydown",e=>{
+  if(over||busy) return;
+  if(e.key==="Backspace"){handleKey("SİL");return;}
+  if(e.key==="Enter"){handleKey("GİR");return;}
+  if(e.key==="Escape"){handlePass();return;}
+  const l=mapKey(e.key.toUpperCase());if(l) handleKey(l);
+});
+const TMAP={"I":"İ","i":"İ","ı":"I"};
+function mapKey(k){
+  if("ABCÇDEFGĞHİIJKLMNOÖPRSŞTUÜVYZ".includes(k)) return k;
+  if(TMAP[k]) return TMAP[k];
+  return null;
+}
+function handleKey(k){
+  if(over||busy) return;
+  const len=curWord.length;
+
+  if(k==="SİL"){
+    // Cursor'ın solunda, kilitli olmayan, dolu son sütunu bul ve sil
+    let delCol=-1;
+    for(let c=curCol-1;c>=0;c--){
+      if(lockedLetters[c]===null && curInput[c]!==null){delCol=c;break;}
+    }
+    if(delCol>=0){
+      curInput[delCol]=null;
+      const t=gridRows[curRow].tiles[delCol];
+      if(isDef){t.textContent=delCol+1;t.style.opacity=".2";t.style.fontSize="12px";}
+      else t.textContent="";
+      t.classList.remove("filled","pfill");
+      curCol=delCol;
+      updateActive();
+    }
+    return;
+  }
+
+  if(k==="GİR"){
+    const missing=curInput.filter(c=>c===null).length;
+    if(missing>0){
+      showToast(`⚠️ ${missing} harf eksik!\nYanlış cevap sayıldı.`,2500,"warn");
+      stopTimer();doPass();
+    } else {stopTimer();tdkCheck();}
+    return;
+  }
+
+  // Harf: curCol'dan itibaren ilk boş, kilitli olmayan sütunu bul
+  let targetCol=curCol;
+  while(targetCol<len && lockedLetters[targetCol]!==null) targetCol++;
+  if(targetCol<len && curInput[targetCol]===null){
+    curInput[targetCol]=k;
+    const t=gridRows[curRow].tiles[targetCol];
+    t.textContent=k;t.style.opacity="1";t.style.fontSize="";
+    t.classList.add("filled");if(isDef) t.classList.add("pfill");
+    t.classList.add("pop");t.addEventListener("animationend",()=>t.classList.remove("pop"),{once:true});
+    // Sonraki boş, kilitli olmayan sütuna ilerle
+    curCol=targetCol+1;
+    while(curCol<len && lockedLetters[curCol]!==null) curCol++;
+    updateActive();
+  }
+}
+function updateActive(){
+  const len=curWord.length;
+  for(let r=0;r<maxAtt;r++) for(let c=0;c<len;c++) gridRows[r]?.tiles[c]?.classList.remove("active");
+  // Kilitli olmayan ilk boş sütunu bul
+  let col=curCol;
+  while(col<len && lockedLetters[col]!==null) col++;
+  if(col<len&&!over) gridRows[curRow]?.tiles[col]?.classList.add("active");
+}
+
+// ═══════════════════════════════════════════════════════
+//  TAHMİN — TDK DOĞRULAMA
+// ═══════════════════════════════════════════════════════
+async function tdkCheck(){
+  const guess=curInput.join("");
+  busy=true;disableKB(true);
+  document.getElementById("checkOverlay").classList.add("show");
+  setRowCheck(curRow,true);
+  showToast("🔍 TDK sözlüğünde kontrol ediliyor...",4000,"check");
+  let inDict=true;
+  if(tdkOk){
+    const res=await tdkLookup(guess);
+    inDict=(res!==null);
+    if(!tdkOk) inDict=true; // bağlantı gitti, geçir
+  }
+  document.getElementById("checkOverlay").classList.remove("show");
+  setRowCheck(curRow,false);clearToast();
+  if(!inDict){
+    showToast(`❌ "${guess}" TDK'da bulunamadı!\nYanlış cevap sayıldı.`,2800,"warn");
+    busy=false;disableKB(false);doPass();return;
+  }
+  disableKB(false);busy=false;submitRow(guess);
+}
+function setRowCheck(r,on){gridRows[r]?.tiles.forEach(t=>t.classList.toggle("checking",on));}
+
+// ═══════════════════════════════════════════════════════
+//  PAS / YANLIŞ CEVAP
+// ═══════════════════════════════════════════════════════
+function handlePass(){if(over||busy)return;stopTimer();doPass();}
+function doPass(){
+  over=true;busy=false;disableKB(false);
+  for(let r=curRow;r<maxAtt;r++){
+    gridRows[r].tiles.forEach(t=>{
+      t.textContent="—";t.style.opacity="1";t.style.fontSize="";
+      t.classList.remove("given","pfill","filled","active","checking","timeout");
+      t.classList.add("skipped");
+    });
+  }
+  setTimeout(()=>showResult("pass",0),480);
+}
+
+// ═══════════════════════════════════════════════════════
+//  TAHMİN DEĞERLENDİR
+// ═══════════════════════════════════════════════════════
+function submitRow(guess){
+  const len=curWord.length,tiles=gridRows[curRow].tiles;
+  const result=evalGuess(guess,curWord);
+  busy=true;
+  result.forEach((r,i)=>{
+    setTimeout(()=>{
+      tiles[i].classList.add("flip");
+      setTimeout(()=>{
+        tiles[i].classList.remove("green","orange","gray","given","pfill","checking","timeout","locked-green");
+        tiles[i].classList.add(r.color);tiles[i].style.opacity="1";tiles[i].style.fontSize="";
+        if(i===len-1){busy=false;updateKBClr(result,guess);checkEnd(guess,result);}
+      },235+i*42);
+    },i*85);
+  });
+  curRow++;document.getElementById("attLeft").textContent=maxAtt-curRow;
+}
+function evalGuess(guess,word){
+  const len=word.length;
+  const res=Array(len).fill(null).map((_,i)=>({letter:guess[i],color:"gray"}));
+  const wA=word.split(""),gA=guess.split("");
+  const uW=Array(len).fill(false),uG=Array(len).fill(false);
+  for(let i=0;i<len;i++) if(gA[i]===wA[i]){res[i].color="green";uW[i]=uG[i]=true;}
+  for(let i=0;i<len;i++){
+    if(uG[i])continue;
+    for(let j=0;j<len;j++) if(!uW[j]&&gA[i]===wA[j]){res[i].color="orange";uW[j]=true;break;}
+  }
+  return res;
+}
+function updateKBClr(result,guess){
+  const p={green:3,orange:2,gray:1};
+  result.forEach((r,i)=>{
+    const l=guess[i],cur=keyClr[l];
+    if(!cur||p[r.color]>p[cur]) keyClr[l]=r.color;
+  });
+  document.querySelectorAll(".key:not(.pass-key)").forEach(btn=>{
+    const l=btn.dataset.key;if(!keyClr[l])return;
+    const w=btn.textContent==="SİL"||btn.textContent==="GİR";
+    btn.className="key"+(w?" wide":"")+" "+keyClr[l];
+  });
+}
+function checkEnd(guess,result){
+  if(guess===curWord){
+    const used=curRow;
+    let base=isDef?(MAX_ATT_D-used+1)*400:(MAX_ATT-used+1)*100;
+    const lenB=curWord.length>=7?100:curWord.length===6?50:0;
+    const pen=hinted?50:0;
+    const earned=Math.max(base+lenB-pen,50);
+    players[curPlayerIdx].score+=earned;
+    document.getElementById("scoreVal").textContent=players[curPlayerIdx].score;
+    stopTimer();setTimeout(()=>{doConfetti();showResult("win",earned);},520);
+  } else if(curRow>=maxAtt){
+    stopTimer();setTimeout(()=>showResult("lose",0),520);
+  } else {
+    over=false;
+    // Onaylı yeşil harfleri kilitle
+    if(result){
+      result.forEach((r,i)=>{
+        if(r.color==="green") lockedLetters[i]=curWord[i];
+      });
+    }
+    // Bir sonraki satır için curInput'u sıfırla (kilitli harfler korunur)
+    curInput=lockedLetters.map(l=>l);
+    // İlk boş, kilitli olmayan sütuna konumlan
+    curCol=0;
+    while(curCol<curWord.length && lockedLetters[curCol]!==null) curCol++;
+    // Yeni satırda kilitli harfleri göster (animasyonlu)
+    setTimeout(()=>fillLockedTiles(curRow),80);
+    updateActive();startTimer();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  İPUCU
+// ═══════════════════════════════════════════════════════
+function showHint(){
+  if(hinted||isDef)return;
+  hinted=true;
+  document.getElementById("hintText").textContent="💡 "+curHint;
+  document.getElementById("hintBtn").disabled=true;
+  document.getElementById("hintBtn").style.opacity=".3";
+}
+
+// ═══════════════════════════════════════════════════════
+//  SONUÇ MODALİ
+// ═══════════════════════════════════════════════════════
+function showResult(type,earned){
+  over=true;
+  const titleEl=document.getElementById("mTitle");
+  const cs=players[curPlayerIdx].score;
+  if(type==="win"){
+    document.getElementById("mIcon").textContent=isDef?"🧠":"🎉";
+    titleEl.textContent=isDef?"DOĞRU!":"TEBRİKLER!";
+    titleEl.className="m-title "+(isDef?"def":"win");
+    document.getElementById("mSub").textContent="Kelimeyi buldun:";
+    document.getElementById("mWord").textContent=curWord;
+    document.getElementById("mHint").textContent="";
+    document.getElementById("mScore").textContent=`+${earned} puan! Toplam: ${cs}`;
+  } else {
+    document.getElementById("mIcon").textContent="😞";
+    titleEl.textContent="YANLIŞ CEVAP";
+    titleEl.className="m-title "+(type==="lose"?"lose":"pass");
+    document.getElementById("mSub").textContent="Doğru kelime:";
+    document.getElementById("mWord").textContent=curWord;
+    document.getElementById("mHint").textContent='"'+curHint+'"';
+    document.getElementById("mScore").textContent=`Puan yok. Toplam: ${cs}`;
+  }
+  const isLastP=curPlayerIdx>=numPlayers-1,isLastQ=curQIdx>=Q_PER_PLAYER-1;
+  document.getElementById("nextBtn").textContent=(isLastP&&isLastQ)?"SONUÇLAR →":"DEVAM →";
+  document.getElementById("overlay").classList.add("show");
+}
+
+// ═══════════════════════════════════════════════════════
+//  ÇOKLU OYUNCU AKIŞI
+// ═══════════════════════════════════════════════════════
+function nextTurn(){
+  document.getElementById("overlay").classList.remove("show");
+  const nextP=curPlayerIdx+1;
+  if(nextP<numPlayers){
+    curPlayerIdx=nextP;
+    numPlayers>1?showTrans():(loadWord(),startTimer());
+  } else {
+    curPlayerIdx=0;curQIdx++;
+    if(curQIdx>=Q_PER_PLAYER){endGame();}
+    else{numPlayers>1?showTrans():(loadWord(),startTimer());}
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  OYUN SONU — LİDERLİK TABLOSU
+// ═══════════════════════════════════════════════════════
+function endGame(){
+  stopTimer();
+  document.getElementById("gameScreen").style.display="none";
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  const medals=["🥇","🥈","🥉","4️⃣"];
+  const lb=document.getElementById("leaderboard");lb.innerHTML="";
+  sorted.forEach((p,rank)=>{
+    const row=document.createElement("div");
+    row.className="lb-row"+(rank===0?" gold-row":"");
+    row.innerHTML=`<div class="lb-badge">${medals[rank]||"•"}</div><div class="lb-name">${p.name}</div><div class="lb-score">${p.score}</div>`;
+    lb.appendChild(row);
+  });
+  document.getElementById("endScreen").style.display="flex";
+  doConfetti();
+}
+function restartGame(){
+  document.getElementById("endScreen").style.display="none";
+  document.getElementById("startScreen").style.display="flex";
+  stopTimer();
+}
+
+// ═══════════════════════════════════════════════════════
+//  YARDIMCILAR
+// ═══════════════════════════════════════════════════════
+let _tt=null;
+function showToast(msg,dur=1800,cls="info"){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.className="toast show "+cls;
+  clearTimeout(_tt);if(dur>0)_tt=setTimeout(()=>t.className="toast",dur);
+}
+function clearToast(){clearTimeout(_tt);document.getElementById("toast").className="toast";}
+
+function doConfetti(){
+  const c=document.getElementById("confetti");
+  const cols=["#2ecc71","#e67e22","#e74c3c","#f0c040","#3498db","#9b59b6","#fff"];
+  for(let i=0;i<90;i++){
+    const p=document.createElement("div");p.className="confetti-piece";
+    p.style.left=Math.random()*100+"vw";
+    p.style.background=cols[Math.floor(Math.random()*cols.length)];
+    p.style.animationDuration=(1.5+Math.random()*2.5)+"s";
+    p.style.animationDelay=Math.random()+"s";
+    p.style.width=p.style.height=(7+Math.random()*9)+"px";
+    p.style.borderRadius=Math.random()>.5?"50%":"2px";
+    c.appendChild(p);p.addEventListener("animationend",()=>p.remove());
+  }
+}
+</script>
+</body>
+</html>
