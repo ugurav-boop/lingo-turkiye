@@ -248,15 +248,24 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
     </div>
     <button class="menu-btn" style="margin-top:14px" onclick="resetStart()">← Geri</button>
     </div>
+    <div id="stepDiff" style="display:none">
+      <div class="start-label" id="diffLabel">Zorluk?</div>
+      <div class="menu-stack">
+        <button class="main-btn alt" onclick="startGame(pendN,pendLen,1)">KOLAY<small>Günlük hayattan bilinen kelimeler</small></button>
+        <button class="main-btn" style="background:linear-gradient(180deg,#b9770e,#7d4f09)" onclick="startGame(pendN,pendLen,2)">ORTA<small>Karışık, tanıdık ve az bilinen kelimeler</small></button>
+        <button class="main-btn" onclick="startGame(pendN,pendLen,3)">ZOR<small>Seyrek kullanılan, uzun tanımlar</small></button>
+      </div>
+      <button class="menu-btn" style="margin-top:12px" onclick="showStep('stepLen')">← Geri</button>
+    </div>
     <div id="stepLen" style="display:none">
       <div class="start-label" id="lenLabel">Kaç harfli kelimelerle?</div>
       <div class="player-btns">
-        <button class="player-btn" onclick="startGame(pendN,4)">4</button>
-        <button class="player-btn" onclick="startGame(pendN,5)">5</button>
-        <button class="player-btn" onclick="startGame(pendN,6)">6</button>
-        <button class="player-btn" onclick="startGame(pendN,7)">7</button>
+        <button class="player-btn" onclick="pickLen(4)">4</button>
+        <button class="player-btn" onclick="pickLen(5)">5</button>
+        <button class="player-btn" onclick="pickLen(6)">6</button>
+        <button class="player-btn" onclick="pickLen(7)">7</button>
       </div>
-      <button class="arch-btn" style="margin-top:12px" onclick="startGame(pendN,0)">Karışık (5 → 6 → 7)</button>
+      <button class="arch-btn" style="margin-top:12px" onclick="pickLen(0)">Karışık (5 → 6 → 7)</button>
       <div class="start-note">Harf sayısını oyun sırasında üstteki sekmelerden değiştirebilirsiniz.</div>
       <button class="menu-btn" style="margin-top:12px" onclick="showPlayers()">← Geri</button>
     </div>
@@ -528,15 +537,15 @@ const BACKUP_5 = [
 const BACKUP_6 = [
   "KAPLAN","MUTFAK","MERMER","SANDIK","CÖMERT","BARDAK","KAPTAN","MİSKET","ÇARŞAF","KARPUZ",
   "GÖZLEM","YELKEN","KUZGUN","ÇEYREK","MAYMUN","SERVET","MAHKUM","KEMENT","BAHANE","NEFRET",
-  "DÜŞMAN","OYUNCU","DOKTOR","AVUKAT","BERBER","SÖZLÜK","GÖMLEK","ELBISE","KRAVAT","TERLİK",
+  "DÜŞMAN","OYUNCU","DOKTOR","AVUKAT","BERBER","SÖZLÜK","GÖMLEK","ELBİSE","KRAVAT","TERLİK",
   "MİNDER","KANEPE","DÜRÜST","YALNIZ","YORGUN","BECERİ","ENERJİ","REÇETE","BANDAJ","MEYDAN",
   "BULVAR","KİLİSE","MİNARE","TURİST","GÜÇLÜK","MAKARA","PEYNİR","YOĞURT","ZEYTİN","FISTIK",
   "PANCAR","LAHANA","BUĞDAY","PİRİNÇ","TARÇIN","KİMYON","ZENGİN","SEVİNÇ","HAYRAN","MEŞGUL",
   "DİKKAT","HAFIZA","HEYKEL","KONSER","PATRON","BORÇLU","MARKET","BAKKAL","PARFÜM","RÜZGAR",
-  "YAĞMUR","DEPREM","YANGIN","SALGIN","MAĞARA","KÖRFEZ","KAYNAK","ÖFKELI","TEMBEL","PARLAK",
+  "YAĞMUR","DEPREM","YANGIN","SALGIN","MAĞARA","KÖRFEZ","KAYNAK","ÖFKELİ","TEMBEL","PARLAK",
   "GEÇMİŞ","ŞELALE","MEVSİM","KASABA","KAMYON","OTOBÜS","GÜNDÜZ","KAPALI","MUTLAK","YAZLIK",
-  "CENNET","ÇIĞLIK","LÜZUM","KALKAN","MATKAP","KANYON","ŞIŞMAN","GÜVENLİ","SEÇKIN","ÖĞRETI",
-  "AHENK","ALÇAK","ALINTI","ARTIK","BATIK","CANIM","ÇEKICI","DENEME","GEVEZE","HAMILE",
+  "CENNET","ÇIĞLIK","LÜZUM","KALKAN","MATKAP","KANYON","ŞIŞMAN","SEÇKIN","ÖĞRETİ",
+  "AHENK","ALÇAK","ALINTI","ARTIK","BATIK","CANIM","ÇEKİCİ","DENEME","GEVEZE","HAMİLE",
 ];
 
 const BACKUP_7 = [
@@ -550,7 +559,7 @@ const BACKUP_7 = [
   "TANIMAK","UĞRAMAK","YÜRÜMEK","ANLAMAK","UNUTMAK","ANNELİK","BABALIK","ÇOCUKÇA","ORMANLI","GEMİCİ",
   "MÜZİKAL","AKIŞKAN","PATATES","DÜRÜSTLÜK","ÇELİMSİZ","KAPIŞMA","ÖĞRETMEN","ÇALIŞKAN","SABAHÇI","SÜRÜNME",
   {w:"OKUYUCU",h:"Okuyarak bir metni algılayan kişi"},
-  "OKUYUCU","YÖNLEME","ÇEKILME","YARATICI","KORUYUCU","GEÇIRME","TUTUNMA","OTURMA","SOLUMA","AÇILMA",
+  "OKUYUCU","YÖNLEME","ÇEKİLME","YARATICI","KORUYUCU","GEÇİRME","TUTUNMA","OTURMA","SOLUMA","AÇILMA",
 ];
 
 // Havuz kelimelerini hint ile eşleştir (hint bilinmiyorsa boş string kullan)
@@ -696,7 +705,7 @@ const HINTS_6 = {
   "BERBER":"Saç ve sakal kesen kişi ya da bu işi yapılan yer",
   "SÖZLÜK":"Kelimeleri alfabetik sıraya göre açıklayan eser",
   "GÖMLEK":"Düğmeli yakası olan üste giyilen temel kıyafet",
-  "ELBISE":"Vücudu örten genellikle tek parça giysi",
+  "ELBİSE":"Vücudu örten genellikle tek parça giysi",
   "KRAVAT":"Gömleğin yakasına bağlanan değişik renk ve desende uzun bez",
   "TERLİK":"Ev içinde giyilen topuksuz ve rahat ayakkabı türü",
   "MİNDER":"Oturma ya da yatma için kullanılan pamuk dolu yastık",
@@ -746,7 +755,7 @@ const HINTS_6 = {
   "MAĞARA":"Kaya içinde doğal olarak oluşmuş büyük boşluk",
   "KÖRFEZ":"Kara içine girmiş ağzı dar olmayan deniz uzantısı",
   "KAYNAK":"Suyun yerden fışkırdığı nokta; bir şeyin çıktığı yer",
-  "ÖFKELI":"Kızgın sinirli; öfke içinde olan",
+  "ÖFKELİ":"Kızgın sinirli; öfke içinde olan",
   "TEMBEL":"Çalışmaktan kaçınan üşengeç; miskin",
   "PARLAK":"Işığı yansıtan pırıltılı; zeki ve başarılı anlamında da",
   "GEÇMİŞ":"Daha önce yaşanmış olan zaman ve olaylar; mazi",
@@ -841,7 +850,7 @@ const HINTS_7 = {
   "ÇÖZÜNME":"Katı bir maddenin sıvı içinde dağılıp erimesi",
   "GÜVENLİ":"Güvende olan ya da güven veren; tehlikesiz emniyetli",
   "YÖNELME":"Bir yöne ya da amaca doğru gitme",
-  "OKUYUCU":"Okuyarak bir metni algılayan kişi",
+  "OKUYUCU":"Okuyarak bir metni algılayan kişi"
 };
 
 // ═══════════════════════════════════════════════════════
@@ -864,21 +873,21 @@ const POOL_DEF = [
   {w:"GELENEKSEL", h:"Geleneklere dayanan ya da geleneklerden gelen; köklü"},
   {w:"SORUMLULUK", h:"Bir şeyin sonuçlarından hesap verebilme yükümlülüğü"},
   {w:"YETENEKLİ",  h:"Bir şeyi doğuştan gelen ya da kazanılmış güçle yapabilen"},
-  {w:"GÜVENILIR",  h:"Güven duyulabilecek; sözünde duran dürüst kimse"},
-  {w:"SABAHLEYIN",  h:"Sabah vaktinde; günün ilk saatlerinde"},
+  {w:"GÜVENİLİR",  h:"Güven duyulabilecek; sözünde duran dürüst kimse"},
+  {w:"SABAHLEYİN",  h:"Sabah vaktinde; günün ilk saatlerinde"},
   {w:"ÇALIŞKAN",   h:"İşe önem veren emek harcamaktan kaçınmayan; gayretli"},
   {w:"PAYLAŞIM",   h:"Bir şeyi başkalarıyla bölüşme; birlikte kullanma eylemi"},
-  {w:"SEVIMLI",    h:"Sevgi ve şefkat uyandıran; görünüşte ve davranışta hoş olan"},
-  {w:"NEŞELI",     h:"İçi açık güleç ve canlı; sevinçle dolu"},
+  {w:"SEVİMLİ",    h:"Sevgi ve şefkat uyandıran; görünüşte ve davranışta hoş olan"},
+  {w:"NEŞELİ",     h:"İçi açık güleç ve canlı; sevinçle dolu"},
   {w:"ANLAYIŞLI",  h:"Başkasının durumunu ve duygularını kavrayan; hoşgörülü"},
   {w:"GÜÇLÜ",      h:"Kuvvetli; beden ya da ruh açısından dayanıklı olan"},
-  {w:"DÜŞÜNCELI",  h:"Başkalarını ve sonuçları göz önünde bulunduran; dikkatli"},
-  {w:"GÜVENLIK",   h:"Tehlikeden korunma durumu; emniyet"},
+  {w:"DÜŞÜNCELİ",  h:"Başkalarını ve sonuçları göz önünde bulunduran; dikkatli"},
+  {w:"GÜVENLİK",   h:"Tehlikeden korunma durumu; emniyet"},
   {w:"ADALET",     h:"Hak ve hukuka uygun davranma; herkese hakkını verme ilkesi"},
   {w:"CESARET",    h:"Tehlikeli ya da zor şeylere korkmadan girişme gücü"},
   {w:"UMUT",       h:"Bir şeyin gerçekleşeceğine duyulan inanç; iyimserlik"},
-  {w:"SEVINÇ",     h:"İçten gelen sevinç ya da memnuniyet duygusu"},
-  {w:"VICDAN",     h:"Doğruyla yanlışı ayırt eden iç ses; ahlaki bilinç"},
+  {w:"SEVİNÇ",     h:"İçten gelen sevinç ya da memnuniyet duygusu"},
+  {w:"VİCDAN",     h:"Doğruyla yanlışı ayırt eden iç ses; ahlaki bilinç"},
   {w:"SADAKAT",    h:"Bir kişi ya da değere bağlı kalma; güvenilir olma erdemi"},
   {w:"HAKİKAT",    h:"Gerçek olan; değişmez doğru"},
   {w:"DÜŞÜNÜR",    h:"Felsefi ya da derin düşünceler üretiyle tanınan kişi"},
@@ -887,7 +896,7 @@ const POOL_DEF = [
   {w:"EFSANE",     h:"Gerçekle hayal karışımı sözlü gelenek ürünü anlatı"},
   {w:"MASAL",      h:"Olağanüstü olayları anlatan çoğunlukla çocuklara yönelik sözlü anlatı"},
   {w:"DESTAN",     h:"Toplumların yiğitlik ya da kuruluş hikâyelerini anlatan uzun şiir ya da anlatı"},
-  {w:"ŞIIR",       h:"Dil ve imgelem yoluyla duygu ve düşünceleri aktaran kısa edebi tür"},
+  {w:"ŞİİR",       h:"Dil ve imgelem yoluyla duygu ve düşünceleri aktaran kısa edebi tür"},
   {w:"ROMAN",      h:"Uzun soluklu kurgusal anlatı türü; karmaşık bir olay örgüsü içerir"},
   {w:"TİYATRO",    h:"Sahne sanatı; oyuncuların izleyiciler önünde canlandırma yaptığı gösteri"},
   {w:"OPERA",      h:"Müzik ve sahne sanatını birleştiren tümü şarkıyla söylenen gösteri türü"},
@@ -911,7 +920,6 @@ const POOL_DEF = [
   {w:"PARLAMENTO", h:"Yasama işlevini üstlenen seçilmiş üyelerden oluşan siyasi organ"},
   {w:"MAHKEMELİK", h:"Mahkemeye taşınmış ya da taşınabilecek nitelikte olan"},
   {w:"SÖZLEŞME",   h:"İki ya da daha fazla taraf arasında yapılan bağlayıcı yazılı anlaşma"},
-  {w:"KALIBURSUZ", h:"..."},/* placeholder */
   {w:"UYGULAMA",   h:"Teorik bilgiyi pratiğe döken; bir programın çalışan hâli"},
   {w:"KURALLAR",   h:"Bir düzeni ya da durumu belirleyen çoğul ilke ve normlar bütünü"},
   {w:"SÜRDÜRME",   h:"Bir durumu ya da eylemi kesintisiz devam ettirme"},
@@ -921,19 +929,19 @@ const POOL_DEF = [
   {w:"ENERJİ",     h:"İş yapabilme kapasitesi; canlılık güç hareket kaynağı"},
   {w:"MİMARLIK",   h:"Yapıların tasarım inşa ve çevre düzenlemesini kapsayan sanat ve meslek"},
   {w:"SURATİNDE",  h:"Birinin yüzünde ya da hızında (mecazi anlam: çabuk tepki)"},
-  {w:"AKRONIM",    h:"Birden fazla kelimenin ilk harflerinden oluşturulan kısaltma"},
+  {w:"AKRONİM",    h:"Birden fazla kelimenin ilk harflerinden oluşturulan kısaltma"},
   {w:"METAFOR",    h:"Bir kavramı anlatmak için benzetme yoluyla başka bir kavramı kullanan söz sanatı"},
   {w:"PARADİGMA",  h:"Bir alanı belirleyen temel düşünce çerçevesi; örüntü"},
   {w:"SONUÇSUZ",   h:"Herhangi bir sonuca ulaşmamış; çözümsüz kalmış"},
   {w:"SÜREÇSEL",   h:"Bir sürece ait ya da süreç içinde değerlendirilen"},
   {w:"KAVRAYIŞ",   h:"Zihinde bir şeyi anlama ve içselleştirme yeteneği"},
   {w:"YAŞANTISAL", h:"Yaşantıya dayanan; kişisel deneyimden edinilen"},
-  {w:"KESINLIK",   h:"Şüpheye yer bırakmayan doğruluk; tartışmasız gerçek"},
-  {w:"GÖRELILIK",  h:"Bir şeyin değerinin koşullara ve bakış açısına göre değişebileceği ilke"},
+  {w:"KESİNLİK",   h:"Şüpheye yer bırakmayan doğruluk; tartışmasız gerçek"},
+  {w:"GÖRELİLİK",  h:"Bir şeyin değerinin koşullara ve bakış açısına göre değişebileceği ilke"},
   {w:"UFUKSAL",    h:"Ufukla ilgili; geniş bir bakış açısını ya da alanı ifade eden"},
   {w:"NESNELLİK",  h:"Kişisel görüşten bağımsız; olgulara dayanan yargı ya da yaklaşım"},
   {w:"ETKİLEŞİM",  h:"İki ya da daha fazla öğenin birbirini karşılıklı etkilemesi"},
-  {w:"YÖNELIM",    h:"Bir amaca ya da hedefe doğru eğilim ya da hareket"},
+  {w:"YÖNELİM",    h:"Bir amaca ya da hedefe doğru eğilim ya da hareket"},
   {w:"KAVŞAK",     h:"Birden fazla yolun kesiştiği ya da birleştiği nokta"},
   {w:"BİLİNÇALTI", h:"Farkında olunmadan zihinsel süreçlerin gerçekleştiği alan"},
   {w:"ESTETİK",    h:"Güzellik ve sanatsal değerle ilgili felsefi alan ya da sıfat"},
@@ -945,14 +953,13 @@ const POOL_DEF = [
   {w:"MIRAS",      h:"Bir kişiden ölümü sonrasında geride kalanlara geçen mal ya da değer"},
   {w:"GELECEĞİ",   h:"Henüz yaşanmamış olan zaman; ilerisi"},
   {w:"SENARYO",    h:"Film dizi ya da oyun için yazılan diyalog ve sahne açıklamalarını içeren metin"},
-  {w:"SENFONIK",   h:"Senfoni orkestrası tarafından icra edilen; büyük çaplı müzikle ilgili"},
+  {w:"SENFONİK",   h:"Senfoni orkestrası tarafından icra edilen; büyük çaplı müzikle ilgili"},
   {w:"COŞKU",      h:"Yoğun sevinç ya da heyecan; taşkın duygu"},
-  {w:"ÖZELEŞTIRI", h:"Kişinin kendi tutum ve davranışlarını değerlendirmesi; öz sorgulama"},
-  {w:"FARKİNDALIK",h:"Bir şeyin ya da durumun bilincinde olma; dikkat ve farkındalık hâli"},
+  {w:"ÖZELEŞTİRİ", h:"Kişinin kendi tutum ve davranışlarını değerlendirmesi; öz sorgulama"},
+  {w:"FARKINDALIK",h:"Bir şeyin ya da durumun bilincinde olma; dikkat ve farkındalık hâli"},
   {w:"SÜRDÜRÜLEBİLIR",h:"Uzun vadede devam ettirilebilen; çevreye ve kaynakları tüketmeden işleyen"},
   {w:"UYUM",       h:"Birbirine uygun olma; ahenk uygunluk"},
   {w:"ÇATIŞMA",    h:"Farklı güç ya da fikirlerin karşı karşıya gelmesi; anlaşmazlık ya da çarpışma"},
-  {w:"AŞINALIK",   h:"Bir şeyle çok karşılaşmaktan gelen tanışıklık ya da alışkınlık"},
 ];
 
 // ═══════════════════════════════════════════════════════
@@ -1018,6 +1025,21 @@ async function tdkLookup(word){
 // ═══════════════════════════════════════════════════════
 const POOLS={4:BACKUP_4,5:BACKUP_5,6:BACKUP_6,7:BACKUP_7};
 const HINTMAPS={4:HINTS_4,5:HINTS_5,6:HINTS_6,7:HINTS_7};
+
+const EASY_W=new Set(("KALEM ARABA KİTAP BULUT ASLAN SABAH KAHVE ORMAN LİMON ŞEKER GÜNEŞ DENİZ MUTLU YILAN KÖPEK KADIN ERKEK ÇOCUK ŞEHİR ÇİÇEK BAHÇE ÇANTA TABAK ÇATAL KAŞIK FIRIN KUZEY GÜNEY HAYAT BAHAR SOĞUK TEMİZ TATLI HIZLI YAVAŞ DAVUL KAYIK YATAK SABUN EKMEK PİLAV ÇORBA KAVUN ARMUT KİRAZ SOĞAN BİBER ÇİLEK TAVUK BALIK ELMAS YEŞİL BEYAZ PEMBE KÜÇÜK BÜYÜK MOTOR KULAK KEMİK BOYUN ALTIN DEMİR TARAK MAKAS DUVAR TORBA SEPET "+
+"KAPLAN MUTFAK MERMER SANDIK BARDAK KAPTAN KARPUZ MAYMUN DÜŞMAN OYUNCU DOKTOR AVUKAT BERBER GÖMLEK ELBİSE KRAVAT YORGUN ENERJİ MEYDAN TURİST PEYNİR YOĞURT ZEYTİN FISTIK LAHANA BUĞDAY PİRİNÇ ZENGİN SEVİNÇ KONSER PATRON MARKET BAKKAL RÜZGAR YAĞMUR DEPREM YANGIN MAĞARA KAYNAK TEMBEL PARLAK KASABA KAMYON OTOBÜS GÜNDÜZ KAPALI CENNET YAZLIK ŞIŞMAN DENEME ARTIK CANIM "+
+"TİYATRO TENCERE KELEBEK ARMAĞAN FABRİKA LOKANTA HASTANE ARKADAŞ SEVGİLİ BULMACA ŞARKICI SEYAHAT MANZARA GENÇLİK DOSTLUK YABANCI ÖĞRENCİ SANATÇI GÖKYÜZÜ GÜNEŞLİ BULUTLU ÇİFTLİK KİTAPÇI MİNİBÜS TRAKTÖR BAKLAVA PATATES ÖĞRETMEN İSTEMEK İZLEMEK ANLAMAK UNUTMAK YÜRÜMEK ANNELİK BABALIK OKUYUCU DÜRÜSTLÜK ÇALIŞKAN "+
+"ANNE BABA KEDİ ELMA MASA SAAT KAPI OKUL PARA ARAÇ UÇAK TREN MAVİ KALP KARA GECE HAVA EVET YENİ UZAK DOST FİLM OYUN PARK BİNA BORU DERE KAYA KUZU KURT AYAK ALIN İNEK LALE NANE RENK SOBA TAVA TEPE ÜLKE VAZO YAKA YARA YUVA ZEKA KUTU KOKU LİSE NOTA PUAN SORU YAZI LİRA CAMİ KİŞİ").split(" "));
+const HARD_W=new Set(("YAKUT HALAY ZURNA DOĞAN KAYAÇ YABAN BAHIS KUŞAK PINAR ÇAYIR TUZAK KILIÇ SABIR NOHUT TURŞU HİNDİ KAVAK ÇAKIL TABAN TAVAN KANAT "+
+"MİSKET KEMENT MAHKUM SERVET BAHANE MİNDER KANEPE BANDAJ BULVAR MİNARE GÜÇLÜK MAKARA KİMYON TARÇIN PANCAR MEŞGUL SALGIN KÖRFEZ LÜZUM KANYON SEÇKIN ÖĞRETİ AHENK ALINTI GEVEZE HAMİLE ÇEKİCİ ALÇAK BATIK MUTLAK ÇIĞLIK CÖMERT KUZGUN ÇEYREK YELKEN REÇETE BORÇLU ŞELALE MATKAP KALKAN "+
+"BÖLÜNME ÇÖKÜNTÜ YÖNELME KAVUŞMA ÇÖZÜNME GELENEK FOLKLOR HOŞGÖRÜ ANAYASA HÜKÜMET ÖLÜMSÜZ AKIŞKAN ÇELİMSİZ KAPIŞMA SIĞINMA YANILMA TUTUNMA SOLUMA SÜRÜNME YÖNLEME ÇEKİLME KORUYUCU GEÇİRME GÖRÜNÜM SİYASET KADAYIF KAVURMA ÖZGÜVEN COŞKULU HUZURLU UMUTSUZ GİZEMLİ "+
+"ULAK ELÇİ EKİN ESER KESE MERA TAHT OLTA BANT KÜRK HALI ODUN SÜRÜ ÇİFT KÖŞE BALO FUAR DERİ İPEK KAZA ASMA AVCI ARPA").split(" "));
+let diff=2; // 1 kolay, 2 orta, 3 zor
+const DIFF_NAMES={1:"KOLAY",2:"ORTA",3:"ZOR"};
+function tierOf(w){return EASY_W.has(w)?1:HARD_W.has(w)?3:2;}
+function prioOf(w){const t=tierOf(w);return diff===2?(t===2?0:1):Math.abs(t-(diff===1?1:3));}
+function byDifficulty(arr,keyFn){return arr.map((x,i)=>({x,i,p:prioOf(keyFn(x))})).sort((a,b)=>a.p-b.p||a.i-b.i).map(o=>o.x);}
+function defTier(w){const n=w.length;return n<=7?1:n===8?2:3;}
 let modeLen=0;
 async function buildWordList(len, count, usedWords){
   // Önce yedek havuzu random karıştır
@@ -1026,6 +1048,7 @@ async function buildWordList(len, count, usedWords){
 
   // Daha önce kullanılanları çıkar
   candidates=candidates.filter(w=>!usedWords.has(w));
+  candidates=byDifficulty(candidates,w=>w);
 
   if(!tdkOk){
     // Offline mod: yedek havuzdan random seç
@@ -1060,7 +1083,8 @@ async function buildWordList(len, count, usedWords){
 
 async function buildDefList(count, usedDefs){
   // Tanım havuzunu random karıştır, kullanılanları çıkar
-  const pool=shuffle(POOL_DEF.filter(e=>!usedDefs.has(e.w||e.word)));
+  const dp=n=>diff===2?(n===2?0:1):Math.abs(n-(diff===1?1:3));
+  const pool=shuffle(POOL_DEF.filter(e=>!usedDefs.has(e.w||e.word))).map((e,i)=>({e,i,p:dp(defTier((e.w||e.word).length))})).sort((a,b)=>a.p-b.p||a.i-b.i).map(o=>o.e);
   return pool.slice(0,count).map(e=>({word:(e.w||e.word).toUpperCase(),hint:e.h||e.hint,isDef:true}));
 }
 
@@ -1069,11 +1093,13 @@ async function buildDefList(count, usedDefs){
 // ═══════════════════════════════════════════════════════
 let pendN=1;
 function pickPlayers(n){pendN=n;showStep('stepLen');document.getElementById('lenLabel').textContent=n+' oyuncu · kaç harfli kelimelerle?';}
-function showStep(id){['stepMenu','stepPlayers','stepLen'].forEach(x=>document.getElementById(x).style.display=x===id?(x==='stepLen'?'block':''):'none');}
+let pendLen=0;
+function pickLen(l){pendLen=l;showStep('stepDiff');document.getElementById('diffLabel').textContent=pendN+' oyuncu · '+(l?l+' harfli':'karışık')+' · zorluk?';}
+function showStep(id){['stepMenu','stepPlayers','stepLen','stepDiff'].forEach(x=>document.getElementById(x).style.display=x===id?((x==='stepLen'||x==='stepDiff')?'block':''):'none');}
 function showPlayers(){showStep('stepPlayers');}
 function resetStart(){showStep('stepMenu');}
-async function startGame(n,len){
-  modeLen=len||0;
+async function startGame(n,len,d){
+  modeLen=len||0;diff=d||2;
   numPlayers=n;
   players=Array.from({length:n},(_,i)=>({name:`${i+1}. Oyuncu`,score:0,qi:0,lvScore:0}));
   tdkOk=true;
@@ -1148,10 +1174,10 @@ function showTrans(){
   const p=players[curPlayerIdx];
   const q=playerQueues[curPlayerIdx][curQIdx];
   const isD=q.isDef||false;
-  const ts=isD?"TANIM SORUSU":`${q.word.length} HARFLİ KELIME`;
+  const ts=isD?"TANIM SORUSU":`${q.word.length} HARFLİ KELİME`;
   document.getElementById("transNum").textContent=`${curPlayerIdx+1}. OYUNCU`;
   document.getElementById("transName").textContent=p.name;
-  document.getElementById("transInfo").textContent=`Soru ${curQIdx+1} / ${Q_PER_PLAYER}  •  ${ts}`;
+  document.getElementById("transInfo").textContent=`Soru ${curQIdx+1} / ${Q_PER_PLAYER}  •  ${ts}  •  ${DIFF_NAMES[diff]}`;
   document.getElementById("transScore").textContent=`Mevcut puan: ${p.score}`;
 }
 function beginTurn(){
@@ -1618,7 +1644,7 @@ async function regenLevel(p,lvl){
   playerQueues[p].splice(lvl*5,5,...w,d[0]);
 }
 const PK="lingo_devam_v1";
-function saveProgress(){try{localStorage.setItem(PK,JSON.stringify({numPlayers,players,playerQueues,curPlayerIdx,curQIdx,modeLen,tdkOk,t:Date.now()}))}catch(e){}}
+function saveProgress(){try{localStorage.setItem(PK,JSON.stringify({numPlayers,players,playerQueues,curPlayerIdx,curQIdx,modeLen,diff,tdkOk,t:Date.now()}))}catch(e){}}
 function loadProgress(){try{const d=JSON.parse(localStorage.getItem(PK)||"null");return d&&d.playerQueues&&d.players?d:null}catch(e){return null}}
 function clearProgress(){try{localStorage.removeItem(PK)}catch(e){}}
 function refreshResume(){
@@ -1627,11 +1653,11 @@ function refreshResume(){
   if(!d){b.disabled=true;b.innerHTML="▶ Oyuna Devam Et<small>Kayıtlı oyun yok</small>";return}
   b.disabled=false;
   const qi=(d.players[d.curPlayerIdx]||{}).qi;const q=qi==null?d.curQIdx:qi;
-  b.innerHTML="▶ Oyuna Devam Et<small>"+d.players.length+" oyuncu"+(d.players.length>1?" · sıra "+(d.curPlayerIdx+1)+". oyuncuda":"")+" · Seviye "+(Math.floor(Math.min(q,14)/5)+1)+" · Soru "+(Math.min(q,14)+1)+"/15</small>";
+  b.innerHTML="▶ Oyuna Devam Et<small>"+(d.diff?DIFF_NAMES[d.diff]+" · ":"")+d.players.length+" oyuncu"+(d.players.length>1?" · sıra "+(d.curPlayerIdx+1)+". oyuncuda":"")+" · Seviye "+(Math.floor(Math.min(q,14)/5)+1)+" · Soru "+(Math.min(q,14)+1)+"/15</small>";
 }
 function resumeGame(){
   const d=loadProgress();if(!d)return;
-  numPlayers=d.numPlayers;players=d.players;playerQueues=d.playerQueues;modeLen=d.modeLen||0;tdkOk=d.tdkOk;
+  numPlayers=d.numPlayers;players=d.players;playerQueues=d.playerQueues;modeLen=d.modeLen||0;diff=d.diff||2;tdkOk=d.tdkOk;
   players.forEach(pl=>{if(pl.qi==null)pl.qi=d.curQIdx;if(pl.lvScore==null)pl.lvScore=0;});
   curPlayerIdx=d.curPlayerIdx;
   setTDKUI(tdkOk);buildKB();
@@ -1679,7 +1705,7 @@ function openArchive(){
   if(!a.length){box.innerHTML='<div class="arch-empty">Henüz tamamlanmış yarışma yok.</div>';}
   else box.innerHTML=a.map(r=>{
     const top=Math.max(...r.players.map(p=>p.score));
-    return '<div class="arch-item"><div class="arch-head"><span>'+esc(r.date)+'</span><span>'+r.players.length+' oyuncu · '+(r.tdk?'TDK':'Çevrimdışı')+'</span></div>'+
+    return '<div class="arch-item"><div class="arch-head"><span>'+esc(r.date)+'</span><span>'+r.players.length+' oyuncu · '+(r.tdk?'TDK':'Çevrimdışı')+(r.diff?' · '+DIFF_NAMES[r.diff]:'')+'</span></div>'+
       [...r.players].sort((x,y)=>y.score-x.score).map(p=>'<div class="arch-row'+(p.score===top?' w':'')+'"><span>'+esc(p.name)+'</span><span>'+p.score+'</span></div>').join("")+'</div>';
   }).join("");
   document.getElementById("archClear").style.display=a.length?"":"none";
@@ -1688,7 +1714,7 @@ function openArchive(){
 function clearArchive(){saveArchive([]);openArchive()}
 function endGame(){
   stopTimer();clearProgress();
-  try{const a=loadArchive();a.unshift({date:new Date().toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"}),tdk:!!tdkOk,players:players.map(p=>({name:p.name,score:p.score}))});saveArchive(a)}catch(e){}
+  try{const a=loadArchive();a.unshift({date:new Date().toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"}),tdk:!!tdkOk,diff:diff,players:players.map(p=>({name:p.name,score:p.score}))});saveArchive(a)}catch(e){}
   document.getElementById("gameScreen").style.display="none";
   const sorted=[...players].sort((a,b)=>b.score-a.score);
   const medals=["🥇","🥈","🥉","4️⃣"];
