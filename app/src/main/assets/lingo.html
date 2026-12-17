@@ -218,6 +218,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 .arch-row.w{color:var(--gold);font-weight:700}
 .arch-empty{opacity:.6;font-size:14px;text-align:center;padding:12px 0}
 .phase-pill{cursor:pointer;padding:6px 12px!important;min-height:32px;white-space:nowrap;font-size:13px!important}.phase-pill.dis{opacity:.35;pointer-events:none}
+#levelScreen{display:none;position:fixed;inset:0;background:linear-gradient(135deg,#0d1117,#1a1505);z-index:450;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -248,6 +249,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
       <div class="start-note">Harf sayısını oyun sırasında üstteki sekmelerden değiştirebilirsiniz.</div>
       <button class="menu-btn" style="margin-top:12px" onclick="resetStart()">← Geri</button>
     </div>
+    <button class="arch-btn" id="resumeBtn" style="display:none" onclick="resumeGame()"></button>
     <button class="arch-btn" onclick="openArchive()">📜 Yarışma Arşivi</button>
     <div class="start-note">Her oyuncuya farklı soru · TDK öncelikli · 15 sn geri sayım</div>
   </div>
@@ -348,6 +350,16 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
   </div>
 </div>
 
+<div id="levelScreen">
+  <div class="end-card">
+    <div class="end-trophy">⭐</div>
+    <div class="end-title" id="lvTitle">SEVİYE 1 TAMAMLANDI</div>
+    <div class="leaderboard" id="lvBoard"></div>
+    <button class="btn-restart" id="lvNext" onclick="startNextLevel()">SEVİYE 2'YE GEÇ</button>
+    <div class="act-row" style="margin-top:14px"><button class="menu-btn" onclick="goMenu()">🏠 Kaydet ve ana menüye dön</button></div>
+  </div>
+</div>
+
 <!-- END -->
 <div id="endScreen">
   <div class="end-card">
@@ -362,7 +374,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 <div class="overlay" id="menuDlg">
   <div class="dlg">
     <h3>Ana menüye dönülsün mü?</h3>
-    <p>Devam eden yarışma kaydedilmeden sona erer.</p>
+    <p>İlerlemen kaydedilir, ana menüden "Devam Et" ile sürdürebilirsin. Şu anki soru baştan başlar.</p>
     <div class="dlg-btns"><button onclick="closeDlg('menuDlg')">Oyuna dön</button><button class="danger" onclick="goMenu()">Ana menüye dön</button></div>
   </div>
 </div>
@@ -1097,6 +1109,7 @@ async function startGame(n,len){
   ls.style.display="none";
   curPlayerIdx=0; curQIdx=0;
   buildKB();
+  saveProgress();
   n>1?showTrans():(showGame(),loadWord(),startTimer());
 }
 
@@ -1158,7 +1171,7 @@ function loadWord(){
   document.getElementById("scorePlabel").textContent=numPlayers>1?p.name:"";
 
   const badge=document.getElementById("roundBadge");
-  badge.textContent=isDef?"TANIM SORUSU":`TUR ${curQIdx+1}`;
+  badge.textContent=isDef?"TANIM SORUSU":`SEVİYE ${Math.floor(curQIdx/5)+1}`;
   badge.className="round-badge"+(isDef?" def-mode":"");
 
   ["ph4","ph5","ph6","ph7"].forEach(id=>{const e=document.getElementById(id);e.classList.remove("active","done");e.classList.toggle("dis",isDef);});
@@ -1550,17 +1563,53 @@ function showResult(type,earned){
 // ═══════════════════════════════════════════════════════
 //  ÇOKLU OYUNCU AKIŞI
 // ═══════════════════════════════════════════════════════
+function proceedTurn(){
+  saveProgress();
+  numPlayers>1?showTrans():(showGame(),loadWord(),startTimer());
+}
 function nextTurn(){
   document.getElementById("overlay").classList.remove("show");
   const nextP=curPlayerIdx+1;
-  if(nextP<numPlayers){
-    curPlayerIdx=nextP;
-    numPlayers>1?showTrans():(loadWord(),startTimer());
-  } else {
+  if(nextP<numPlayers){curPlayerIdx=nextP;proceedTurn();}
+  else{
     curPlayerIdx=0;curQIdx++;
     if(curQIdx>=Q_PER_PLAYER){endGame();}
-    else{numPlayers>1?showTrans():(loadWord(),startTimer());}
+    else if(curQIdx%5===0){showLevelUp();}
+    else proceedTurn();
   }
+}
+const PK="lingo_devam_v1";
+function saveProgress(){try{localStorage.setItem(PK,JSON.stringify({numPlayers,players,playerQueues,curPlayerIdx,curQIdx,modeLen,tdkOk,t:Date.now()}))}catch(e){}}
+function loadProgress(){try{const d=JSON.parse(localStorage.getItem(PK)||"null");return d&&d.playerQueues&&d.players?d:null}catch(e){return null}}
+function clearProgress(){try{localStorage.removeItem(PK)}catch(e){}}
+function refreshResume(){
+  const d=loadProgress(),b=document.getElementById("resumeBtn");
+  if(!b)return;
+  if(!d){b.style.display="none";return}
+  b.style.display="";
+  b.textContent="▶ Devam Et · Seviye "+(Math.floor(d.curQIdx/5)+1)+" · Soru "+(d.curQIdx+1)+"/15 · "+d.players.length+" oyuncu";
+}
+function resumeGame(){
+  const d=loadProgress();if(!d)return;
+  numPlayers=d.numPlayers;players=d.players;playerQueues=d.playerQueues;curPlayerIdx=d.curPlayerIdx;curQIdx=d.curQIdx;modeLen=d.modeLen||0;tdkOk=d.tdkOk;
+  setTDKUI(tdkOk);buildKB();
+  document.getElementById("startScreen").style.display="none";
+  if(curQIdx>0&&curQIdx%5===0&&curPlayerIdx===0){showLevelUp();}else showTrans();
+}
+function showLevelUp(){
+  saveProgress();
+  document.getElementById("gameScreen").style.display="none";
+  const lvl=curQIdx/5;
+  document.getElementById("lvTitle").textContent="SEVİYE "+lvl+" TAMAMLANDI";
+  document.getElementById("lvNext").textContent="SEVİYE "+(lvl+1)+"'E GEÇ";
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  document.getElementById("lvBoard").innerHTML=sorted.map((p,i)=>'<div class="lb-row'+(i===0?' gold-row':'')+'"><div class="lb-badge">'+(["🥇","🥈","🥉","4️⃣"][i]||"•")+'</div><div class="lb-name">'+esc(p.name)+'</div><div class="lb-score">'+p.score+'</div></div>').join("");
+  document.getElementById("levelScreen").style.display="flex";
+  doConfetti();
+}
+function startNextLevel(){
+  document.getElementById("levelScreen").style.display="none";
+  proceedTurn();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1574,9 +1623,10 @@ function closeDlg(id){document.getElementById(id).style.display="none"}
 function askMenu(){document.getElementById("menuDlg").style.display="flex"}
 function goMenu(){
   stopTimer();resetStart();closeDlg("menuDlg");
-  ["gameScreen","transitionScreen","loadScreen","endScreen"].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display="none"});
+  ["gameScreen","transitionScreen","loadScreen","endScreen","levelScreen"].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display="none"});
   const rs=document.getElementById("resultScreen");if(rs)rs.style.display="none";
   document.getElementById("startScreen").style.display="flex";
+  refreshResume();
 }
 function openArchive(){
   const a=loadArchive(),box=document.getElementById("archList");
@@ -1591,7 +1641,7 @@ function openArchive(){
 }
 function clearArchive(){saveArchive([]);openArchive()}
 function endGame(){
-  stopTimer();
+  stopTimer();clearProgress();
   try{const a=loadArchive();a.unshift({date:new Date().toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"}),tdk:!!tdkOk,players:players.map(p=>({name:p.name,score:p.score}))});saveArchive(a)}catch(e){}
   document.getElementById("gameScreen").style.display="none";
   const sorted=[...players].sort((a,b)=>b.score-a.score);
@@ -1607,7 +1657,7 @@ function endGame(){
   doConfetti();
 }
 function restartGame(){
-  resetStart();
+  resetStart();refreshResume();
   document.getElementById("endScreen").style.display="none";
   document.getElementById("startScreen").style.display="flex";
   stopTimer();
@@ -1638,6 +1688,7 @@ function doConfetti(){
     c.appendChild(p);p.addEventListener("animationend",()=>p.remove());
   }
 }
+refreshResume();
 </script>
 </body>
 </html>
