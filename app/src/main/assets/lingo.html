@@ -60,7 +60,7 @@ header::before{content:'';position:absolute;inset:0;background:repeating-linear-
 .phase-bar{display:flex;gap:5px}
 .phase-pill{padding:2px 9px;border-radius:20px;font-family:var(--fd);font-size:11px;letter-spacing:1px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.25);transition:all .4s}
 .phase-pill.active{color:#fff;border-color:transparent}
-.ph5.active{background:#1a4a6b}.ph6.active{background:#1a4a2a}.ph7.active{background:#4a1a6b}
+.ph4.active{background:#7a4a10}.ph5.active{background:#1a4a6b}.ph6.active{background:#1a4a2a}.ph7.active{background:#4a1a6b}
 .phase-pill.done{opacity:.3;text-decoration:line-through}
 .score-board{display:flex;flex-direction:column;align-items:flex-end;position:relative}
 .score-plabel{font-size:9px;letter-spacing:1px;opacity:.55;text-transform:uppercase;min-height:12px}
@@ -217,6 +217,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 .arch-row{display:flex;justify-content:space-between;font-size:14px;padding:2px 0}
 .arch-row.w{color:var(--gold);font-weight:700}
 .arch-empty{opacity:.6;font-size:14px;text-align:center;padding:12px 0}
+.phase-pill{cursor:pointer;padding:6px 12px!important;min-height:32px;white-space:nowrap;font-size:13px!important}.phase-pill.dis{opacity:.35;pointer-events:none}
 </style>
 </head>
 <body>
@@ -227,11 +228,25 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
     <div class="logo-big">L<span>İ</span>NGO</div>
     <div class="start-sub">Türkiye</div>
     <div class="start-label">Kaç oyuncu ile oynuyorsunuz?</div>
+    <div id="stepPlayers">
     <div class="player-btns">
-      <button class="player-btn" onclick="startGame(1)">1</button>
-      <button class="player-btn" onclick="startGame(2)">2</button>
-      <button class="player-btn" onclick="startGame(3)">3</button>
-      <button class="player-btn" onclick="startGame(4)">4</button>
+      <button class="player-btn" onclick="pickPlayers(1)">1</button>
+      <button class="player-btn" onclick="pickPlayers(2)">2</button>
+      <button class="player-btn" onclick="pickPlayers(3)">3</button>
+      <button class="player-btn" onclick="pickPlayers(4)">4</button>
+    </div>
+    </div>
+    <div id="stepLen" style="display:none">
+      <div class="start-label" id="lenLabel">Kaç harfli kelimelerle?</div>
+      <div class="player-btns">
+        <button class="player-btn" onclick="startGame(pendN,4)">4</button>
+        <button class="player-btn" onclick="startGame(pendN,5)">5</button>
+        <button class="player-btn" onclick="startGame(pendN,6)">6</button>
+        <button class="player-btn" onclick="startGame(pendN,7)">7</button>
+      </div>
+      <button class="arch-btn" style="margin-top:12px" onclick="startGame(pendN,0)">Karışık (5 → 6 → 7)</button>
+      <div class="start-note">Harf sayısını oyun sırasında üstteki sekmelerden değiştirebilirsiniz.</div>
+      <button class="menu-btn" style="margin-top:12px" onclick="resetStart()">← Geri</button>
     </div>
     <button class="arch-btn" onclick="openArchive()">📜 Yarışma Arşivi</button>
     <div class="start-note">Her oyuncuya farklı soru · TDK öncelikli · 15 sn geri sayım</div>
@@ -268,9 +283,10 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
     <div class="hdr-center">
       <div class="round-badge" id="roundBadge">TUR 1</div>
       <div class="phase-bar">
-        <div class="phase-pill ph5" id="ph5">5 ◆</div>
-        <div class="phase-pill ph6" id="ph6">6 ◆</div>
-        <div class="phase-pill ph7" id="ph7">7 ◆</div>
+        <div class="phase-pill ph4" id="ph4" role="button" onclick="switchLen(4)">4</div>
+        <div class="phase-pill ph5" id="ph5" role="button" onclick="switchLen(5)">5</div>
+        <div class="phase-pill ph6" id="ph6" role="button" onclick="switchLen(6)">6</div>
+        <div class="phase-pill ph7" id="ph7" role="button" onclick="switchLen(7)">7</div>
       </div>
     </div>
     <div class="score-board">
@@ -366,6 +382,112 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 //  YEDEK HAVUZ — TDK'ya erişilemediğinde kullanılır
 //  Her kategori 100+ kelime (random seçilir)
 // ═══════════════════════════════════════════════════════
+const BACKUP_4 = ["KALP","KAPI","KEDİ","ARPA","ELMA","MASA","YAZI","SAAT","DERE","KAYA","KUZU","KURT","AYAK","KİRA","ALAN","ALIN","ANNE","BABA","BANT","BİNA","BORU","CAMİ","DAVA","DERİ","DOST","EKİN","ELÇİ","EMEK","ERİK","ESER","EŞEK","EVET","FİLM","GECE","HAVA","İNEK","İPEK","KALE","KARA","KASA","KAZA","KESE","KİŞİ","KÖŞE","KUYU","KÜRK","LALE","LİRA","MAVİ","MERA","MİDE","NANE","OKUL","OLTA","ORTA","OYUN","ÖĞLE","PARA","PARK","RENK","SOBA","TAHT","TAVA","TEPE","TREN","UÇAK","ULAK","UZAK","ÜLKE","VAZO","YAKA","YARA","YENİ","YUVA","ZEKA","AKIL","ARAÇ","ASMA","AVCI","AYNA","BALO","BOYA","ÇİFT","DANS","DİZİ","DOLU","FARE","FUAR","HALI","İZİN","KOKU","KUTU","LİSE","NOTA","ODUN","ÖDÜL","PUAN","SORU","SÜRÜ","AYVA","CEZA","DEPO","HOCA"];
+const HINTS_4 = {
+  "KALP":"Kanı vücuda pompalayan organ",
+  "KAPI":"Bir yere girip çıkmaya yarayan, açılıp kapanan bölüm",
+  "KEDİ":"Miyavlayan evcil hayvan",
+  "ARPA":"Bira ve hayvan yemi yapımında kullanılan tahıl",
+  "ELMA":"Kırmızı ya da yeşil olabilen meyve",
+  "MASA":"Üzerinde yemek yenen ya da çalışılan mobilya",
+  "YAZI":"Yazılmış metin",
+  "SAAT":"Zamanı gösteren araç",
+  "DERE":"Küçük akarsu",
+  "KAYA":"Büyük taş kütlesi",
+  "KUZU":"Koyunun yavrusu",
+  "KURT":"Köpeğe benzeyen yırtıcı yabani hayvan",
+  "AYAK":"Vücudun yürümeye yarayan alt ucu",
+  "KİRA":"Bir şeyin bedel karşılığı kullanılması",
+  "ALAN":"Düz ve geniş yer",
+  "ALIN":"Kaşların üstündeki yüz bölümü",
+  "ANNE":"Çocuğu olan kadın",
+  "BABA":"Çocuğu olan erkek",
+  "BANT":"Yapıştırmaya yarayan şerit",
+  "BİNA":"Çok katlı yapı",
+  "BORU":"İçinden sıvı ya da gaz geçen uzun silindir",
+  "CAMİ":"Müslümanların ibadet ettiği yer",
+  "DAVA":"Mahkemede görülen anlaşmazlık",
+  "DERİ":"Hayvanların vücudunu saran kalın katman",
+  "DOST":"Arkadaş",
+  "EKİN":"Buğday gibi tahıl bitkileri",
+  "ELÇİ":"Devleti başka ülkede temsil eden görevli",
+  "EMEK":"Bir iş için harcanan çaba",
+  "ERİK":"Sarı ya da mor, küçük çekirdekli meyve",
+  "ESER":"Sanatçının yarattığı yapıt",
+  "EŞEK":"Uzun kulaklı yük hayvanı",
+  "EVET":"Onaylama sözü",
+  "FİLM":"Sinemada gösterilen yapım",
+  "GECE":"Güneş battıktan sonraki karanlık süre",
+  "HAVA":"Dünyayı saran gaz karışımı",
+  "İNEK":"Süt veren dişi sığır",
+  "İPEK":"Kozadan elde edilen parlak kumaş",
+  "KALE":"Surlarla çevrili savunma yapısı",
+  "KARA":"Denizlerin dışında kalan yeryüzü parçası",
+  "KASA":"Para ya da değerli eşya saklanan sağlam dolap",
+  "KAZA":"Beklenmedik, üzücü olay",
+  "KESE":"Para konulan küçük torba",
+  "KİŞİ":"İnsan, birey",
+  "KÖŞE":"İki yüzeyin birleştiği yer",
+  "KUYU":"Su çıkarmak için kazılan derin çukur",
+  "KÜRK":"Hayvan postu ya da ondan yapılan giysi",
+  "LALE":"Soğanlı, çanak biçimli çiçek",
+  "LİRA":"Türkiye'nin para birimi",
+  "MAVİ":"Gökyüzünün rengi",
+  "MERA":"Hayvan otlatılan çayır",
+  "MİDE":"Yiyeceklerin sindirildiği organ",
+  "NANE":"Kokulu bir bitki",
+  "OKUL":"Eğitim verilen kurum",
+  "OLTA":"Balık tutma aracı",
+  "ORTA":"İki ucun eşit uzaklığındaki yer",
+  "OYUN":"Eğlence için oynanan şey",
+  "ÖĞLE":"Günün ortası",
+  "PARA":"Alışverişte kullanılan değer aracı",
+  "PARK":"Ağaçlı dinlenme yeri",
+  "RENK":"Kırmızı, mavi gibi görünüş özelliği",
+  "SOBA":"Isınmak için kullanılan araç",
+  "TAHT":"Hükümdarın oturduğu özel koltuk",
+  "TAVA":"Yemek pişirmek için kullanılan yassı kap",
+  "TEPE":"Küçük yükselti",
+  "TREN":"Raylar üzerinde giden taşıt",
+  "UÇAK":"Havada giden taşıt",
+  "ULAK":"Haber götüren kişi",
+  "UZAK":"Yakın olmayan",
+  "ÜLKE":"Sınırları belli yönetim bölgesi",
+  "VAZO":"Çiçek konulan süslü kap",
+  "YAKA":"Gömleğin boyunu saran kısım",
+  "YARA":"Deri ya da etin zedelenmesi",
+  "YENİ":"Eski olmayan",
+  "YUVA":"Kuşların barındığı yer",
+  "ZEKA":"Anlama ve düşünme yeteneği",
+  "AKIL":"Düşünme gücü",
+  "ARAÇ":"Taşıt",
+  "ASMA":"Üzümün yetiştiği sarılgan bitki",
+  "AVCI":"Av yapan kişi",
+  "AYNA":"Yansıtıcı cam",
+  "BALO":"Süslü giysilerle yapılan dans gecesi",
+  "BOYA":"Renk veren madde",
+  "ÇİFT":"İki tane olan",
+  "DANS":"Müzik eşliğinde yapılan hareketler",
+  "DİZİ":"Sıralı şeyler topluluğu",
+  "DOLU":"İçi boş olmayan",
+  "FARE":"Küçük kemirgen hayvan",
+  "FUAR":"Ürünlerin sergilendiği büyük etkinlik",
+  "HALI":"Yere serilen kalın dokuma",
+  "İZİN":"Bir şeye verilen onay",
+  "KOKU":"Burunla alınan his",
+  "KUTU":"İçine şey konulan kapaklı kap",
+  "LİSE":"Ortaöğretim okulu",
+  "NOTA":"Müziği yazıya döken işaret",
+  "ODUN":"Yakacak olarak kesilmiş ağaç",
+  "ÖDÜL":"Başarıya verilen armağan",
+  "PUAN":"Başarıyı gösteren sayı",
+  "SORU":"Cevap istenen cümle",
+  "SÜRÜ":"Bir arada duran hayvan topluluğu",
+  "AYVA":"Sarı renkli, sert ve ekşimsi meyve",
+  "CEZA":"Suç işleyene verilen yaptırım",
+  "DEPO":"Eşya saklanan yer",
+  "HOCA":"Öğretmen"
+};
 const BACKUP_5 = [
   "KALEM","ARABA","KİTAP","BULUT","ASLAN","SABAH","KAHVE","ELMAS","ORMAN","PERDE",
   "LİMON","CEKET","ŞEKER","GÜNEŞ","DENİZ","MUTLU","YILAN","ÇADIR","TAHTA","KÖPEK",
@@ -872,19 +994,20 @@ async function tdkLookup(word){
 //  Her havuz kelimesini TDK'da ara; TDK'ya erişilemezse
 //  yerel havuzu kullan. Her iki durumda da random seçim.
 // ═══════════════════════════════════════════════════════
+const POOLS={4:BACKUP_4,5:BACKUP_5,6:BACKUP_6,7:BACKUP_7};
+const HINTMAPS={4:HINTS_4,5:HINTS_5,6:HINTS_6,7:HINTS_7};
+let modeLen=0;
 async function buildWordList(len, count, usedWords){
   // Önce yedek havuzu random karıştır
   let candidates;
-  if(len===5)      candidates=shuffle(BACKUP_5.filter(w=>typeof w==="string"&&w.length===5));
-  else if(len===6) candidates=shuffle(BACKUP_6.filter(w=>typeof w==="string"&&w.length===6));
-  else             candidates=shuffle(BACKUP_7.filter(w=>typeof w==="string"&&w.length===7));
+  candidates=shuffle(POOLS[len].filter(w=>typeof w==="string"&&w.length===len));
 
   // Daha önce kullanılanları çıkar
   candidates=candidates.filter(w=>!usedWords.has(w));
 
   if(!tdkOk){
     // Offline mod: yedek havuzdan random seç
-    const hintMap=len===5?HINTS_5:len===6?HINTS_6:HINTS_7;
+    const hintMap=HINTMAPS[len];
     return candidates.slice(0,count).map(w=>({word:w,hint:hintMap[w]||""}));
   }
 
@@ -903,7 +1026,7 @@ async function buildWordList(len, count, usedWords){
   }
   // Yeterli sayı çıkmadıysa yedek havuzdan tamamla
   if(result.length<count){
-    const hintMap=len===5?HINTS_5:len===6?HINTS_6:HINTS_7;
+    const hintMap=HINTMAPS[len];
     const found=new Set(result.map(r=>r.word));
     for(const cand of candidates){
       if(result.length>=count) break;
@@ -922,7 +1045,11 @@ async function buildDefList(count, usedDefs){
 // ═══════════════════════════════════════════════════════
 //  OYUN BAŞLAT (async — TDK kontrolü içerir)
 // ═══════════════════════════════════════════════════════
-async function startGame(n){
+let pendN=1;
+function pickPlayers(n){pendN=n;document.getElementById('stepPlayers').style.display='none';document.getElementById('stepLen').style.display='block';document.getElementById('lenLabel').textContent=n+' oyuncu · kaç harfli kelimelerle?';}
+function resetStart(){document.getElementById('stepPlayers').style.display='';document.getElementById('stepLen').style.display='none';}
+async function startGame(n,len){
+  modeLen=len||0;
   numPlayers=n;
   players=Array.from({length:n},(_,i)=>({name:`${i+1}. Oyuncu`,score:0}));
   tdkOk=true;
@@ -949,6 +1076,13 @@ async function startGame(n){
 
   for(let i=0;i<n;i++){
     setLoadMsg(`${i+1}. oyuncunun soruları hazırlanıyor... (${i+1}/${n})`,"");
+    if(modeLen){
+      const qf=await buildWordList(modeLen,12,usedW5);
+      const qd=await buildDefList(3,usedDef);
+      qf.forEach(e=>usedW5.add(e.word));qd.forEach(e=>usedDef.add(e.word));
+      playerQueues.push([...qf.slice(0,4),qd[0],...qf.slice(4,8),qd[1],...qf.slice(8,12),qd[2]]);
+      continue;
+    }
     const q5 =await buildWordList(5,4,usedW5);
     const q6 =await buildWordList(6,4,usedW6);
     const q7 =await buildWordList(7,4,usedW7);
@@ -1027,17 +1161,8 @@ function loadWord(){
   badge.textContent=isDef?"TANIM SORUSU":`TUR ${curQIdx+1}`;
   badge.className="round-badge"+(isDef?" def-mode":"");
 
-  ["ph5","ph6","ph7"].forEach(id=>document.getElementById(id).classList.remove("active","done"));
-  const qi=curQIdx;
-  if(!isDef){
-    if(phase==="5") phA("ph5");
-    if(phase==="6"){phD("ph5");phA("ph6");}
-    if(phase==="7"){phD("ph5");phD("ph6");phA("ph7");}
-  } else {
-    if(qi===4) phD("ph5");
-    if(qi===9){phD("ph5");phD("ph6");}
-    if(qi===14){phD("ph5");phD("ph6");phD("ph7");}
-  }
+  ["ph4","ph5","ph6","ph7"].forEach(id=>{const e=document.getElementById(id);e.classList.remove("active","done");e.classList.toggle("dis",isDef);});
+  if(!isDef) phA("ph"+len);
 
   const defB=document.getElementById("defBanner");
   const legEl=document.getElementById("legendEl");
@@ -1055,6 +1180,20 @@ function loadWord(){
   }
   document.getElementById("checkOverlay").classList.remove("show");
   buildGrid();resetKB();
+}
+async function switchLen(L){
+  if(over||busy||isDef||!curWord||curWord.length===L&&modeLen===L)return;
+  stopTimer();busy=true;
+  modeLen=L;
+  const ls=document.getElementById("loadScreen");ls.style.display="flex";
+  setLoadMsg(L+" harfli yeni kelime seçiliyor...","");
+  const used=new Set();playerQueues.forEach(q=>q.forEach(e=>used.add(e.word)));
+  const slots=[];
+  playerQueues.forEach((q,p)=>{const st=p<curPlayerIdx?curQIdx+1:curQIdx;for(let i=st;i<q.length;i++)if(!q[i].isDef)slots.push([p,i]);});
+  const words=await buildWordList(L,slots.length,used);
+  slots.forEach(([p,i],k)=>{if(words[k])playerQueues[p][i]=words[k];});
+  ls.style.display="none";
+  loadWord();startTimer();
 }
 function phA(id){document.getElementById(id).classList.add("active");}
 function phD(id){document.getElementById(id).classList.add("done");}
@@ -1434,7 +1573,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function closeDlg(id){document.getElementById(id).style.display="none"}
 function askMenu(){document.getElementById("menuDlg").style.display="flex"}
 function goMenu(){
-  stopTimer();closeDlg("menuDlg");
+  stopTimer();resetStart();closeDlg("menuDlg");
   ["gameScreen","transitionScreen","loadScreen","endScreen"].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display="none"});
   const rs=document.getElementById("resultScreen");if(rs)rs.style.display="none";
   document.getElementById("startScreen").style.display="flex";
@@ -1468,6 +1607,7 @@ function endGame(){
   doConfetti();
 }
 function restartGame(){
+  resetStart();
   document.getElementById("endScreen").style.display="none";
   document.getElementById("startScreen").style.display="flex";
   stopTimer();
