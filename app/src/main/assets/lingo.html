@@ -407,6 +407,7 @@ html[data-contrast="1"]{--green:#3B82F6;--green-dk:#1D4ED8;--orange:#F97316}
   <div class="dlg">
     <h3>Ayarlar</h3>
     <label class="set-row"><span><b>Yüksek kontrast modu</b><small>Yeşil yerine mavi, sarı yerine turuncu kullanılır. Renk körlüğü için önerilir.</small></span><input type="checkbox" id="contrastChk" onchange="setContrast(this.checked)"></label>
+    <label class="set-row"><span><b>Ses efektleri</b><small>Kelimeyi bulunca ve bulamayınca çalan sesler.</small></span><input type="checkbox" id="sfxChk" onchange="setSfx(this.checked)"></label>
     <div class="set-prev"><div class="tile green" style="position:static;width:44px;height:44px;display:flex;align-items:center;justify-content:center">D</div><div class="tile orange" style="position:static;width:44px;height:44px;display:flex;align-items:center;justify-content:center">O</div><div class="tile gray" style="position:static;width:44px;height:44px;display:flex;align-items:center;justify-content:center">Y</div></div>
     <div class="dlg-btns"><button onclick="closeDlg('setDlg')">Kapat</button></div>
   </div>
@@ -1587,7 +1588,7 @@ function showHint(){
 // ═══════════════════════════════════════════════════════
 let lastResult="";
 function showResult(type,earned){
-  lastResult=type;
+  lastResult=type;sfx(type==="win"?"win":"lose");
   if(document.getElementById("startScreen").style.display!=="none"&&getComputedStyle(document.getElementById("startScreen")).display!=="none")return;
   over=true;
   const titleEl=document.getElementById("mTitle");
@@ -1705,9 +1706,36 @@ const ARK="lingo_arsiv_v1";
 function loadArchive(){try{return JSON.parse(localStorage.getItem(ARK)||"[]")}catch(e){return []}}
 function saveArchive(a){try{localStorage.setItem(ARK,JSON.stringify(a.slice(0,50)))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let sfxOn=true,actx=null;
+try{sfxOn=localStorage.getItem("lingo_ses")!=="0"}catch(e){}
+function getCtx(){
+  try{
+    if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C();}
+    if(actx.state==="suspended")actx.resume();
+    return actx;
+  }catch(e){return null}
+}
+addEventListener("pointerdown",()=>{if(sfxOn)getCtx()},{passive:true});
+function tone(f,t0,dur,type,vol){
+  const c=getCtx();if(!c)return;
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(f,c.currentTime+t0);
+  g.gain.setValueAtTime(0.0001,c.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.25,c.currentTime+t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+dur);
+  o.connect(g);g.connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+0.05);
+}
+function sfx(kind){
+  if(!sfxOn)return;
+  try{
+    if(kind==="win"){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.11,0.28,"triangle",0.28));tone(1318.5,0.5,0.5,"triangle",0.22);}
+    else{tone(311.1,0,0.28,"sawtooth",0.16);tone(233.1,0.22,0.28,"sawtooth",0.16);tone(155.6,0.44,0.55,"sawtooth",0.18);}
+  }catch(e){}
+}
+function setSfx(on){sfxOn=on;try{localStorage.setItem("lingo_ses",on?"1":"0")}catch(e){}if(on){getCtx();sfx("win")}}
 function applyContrast(on){document.documentElement.dataset.contrast=on?"1":"0"}
 function setContrast(on){applyContrast(on);try{localStorage.setItem("lingo_kontrast",on?"1":"0")}catch(e){}}
-function openSettings(){document.getElementById("contrastChk").checked=document.documentElement.dataset.contrast==="1";document.getElementById("setDlg").style.display="flex"}
+function openSettings(){document.getElementById("sfxChk").checked=sfxOn;document.getElementById("contrastChk").checked=document.documentElement.dataset.contrast==="1";document.getElementById("setDlg").style.display="flex"}
 try{applyContrast(localStorage.getItem("lingo_kontrast")==="1")}catch(e){}
 function closeDlg(id){document.getElementById(id).style.display="none"}
 function askMenu(){document.getElementById("menuDlg").style.display="flex"}
