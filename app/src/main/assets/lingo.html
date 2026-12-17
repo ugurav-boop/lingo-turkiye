@@ -197,6 +197,26 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 .confetti-container{position:fixed;inset:0;pointer-events:none;z-index:600;overflow:hidden}
 .confetti-piece{position:absolute;width:9px;height:9px;top:-20px;animation:cFall linear forwards;border-radius:2px}
 @keyframes cFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+.menu-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 14px;min-height:36px;font-family:var(--fb);font-size:12px;cursor:pointer;opacity:.75}
+.menu-btn:hover{background:var(--surface);opacity:1}
+.hint-btn{min-height:36px;padding:8px 12px}
+.act-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.arch-btn{margin-top:18px;background:transparent;border:1px solid var(--border);color:var(--gold);border-radius:12px;padding:12px 20px;min-height:44px;font-family:var(--fb);font-size:14px;font-weight:700;cursor:pointer}
+.arch-btn:hover{background:rgba(240,192,64,.08)}
+.overlay{display:none;position:fixed;inset:0;z-index:900;background:rgba(5,8,12,.82);align-items:center;justify-content:center;padding:16px}
+.dlg{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px 20px;width:100%;max-width:440px;max-height:86%;display:flex;flex-direction:column;gap:14px;text-align:center}
+.dlg h3{font-family:var(--fd);letter-spacing:2px;font-size:22px;color:var(--gold);font-weight:400}
+.dlg p{font-size:14px;opacity:.8;line-height:1.4}
+.dlg-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dlg-btns button{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:#252c3a;color:var(--text);font-family:var(--fb);font-size:14px;font-weight:700;cursor:pointer}
+.dlg-btns .danger{background:#7a1c1c;border-color:#a33}
+.arch-list{overflow-y:auto;display:flex;flex-direction:column;gap:10px;text-align:left}
+.arch-item{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.arch-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.65;margin-bottom:6px}
+.arch-row{display:flex;justify-content:space-between;font-size:14px;padding:2px 0}
+.arch-row.w{color:var(--gold);font-weight:700}
+.arch-empty{opacity:.6;font-size:14px;text-align:center;padding:12px 0}
 </style>
 </head>
 <body>
@@ -213,6 +233,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
       <button class="player-btn" onclick="startGame(3)">3</button>
       <button class="player-btn" onclick="startGame(4)">4</button>
     </div>
+    <button class="arch-btn" onclick="openArchive()">📜 Yarışma Arşivi</button>
     <div class="start-note">Her oyuncuya farklı soru · TDK öncelikli · 15 sn geri sayım</div>
   </div>
 </div>
@@ -236,6 +257,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
     <div class="trans-info" id="transInfo">Soru 1 / 15</div>
     <div class="trans-score" id="transScore">Mevcut puan: 0</div>
     <button class="btn-start" onclick="beginTurn()">BAŞLA!</button>
+    <div class="act-row" style="margin-top:14px"><button class="menu-btn" onclick="askMenu()">🏠 Ana Menü</button></div>
   </div>
 </div>
 
@@ -290,7 +312,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
       <div class="checking-overlay" id="checkOverlay"><div class="spinner"></div></div>
     </div>
     <div class="hint-area" id="hintArea">
-      <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 İpucu Göster (−50 puan)</button>
+      <div class="act-row"><button class="hint-btn" id="hintBtn" onclick="showHint()">💡 İpucu Göster (−50 puan)</button><button class="menu-btn" onclick="askMenu()">🏠 Ana Menü</button></div>
       <div class="hint-text" id="hintText"></div>
     </div>
     <div class="keyboard" id="keyboard"></div>
@@ -316,7 +338,23 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
     <div class="end-trophy">🏆</div>
     <div class="end-title">OYUN BİTTİ</div>
     <div class="leaderboard" id="leaderboard"></div>
-    <button class="btn-restart" onclick="restartGame()">TEKRAR OYNA</button>
+    <button class="btn-restart" onclick="restartGame()">ANA MENÜ</button>
+    <div class="act-row" style="margin-top:14px"><button class="menu-btn" onclick="openArchive()">📜 Yarışma Arşivi</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="menuDlg">
+  <div class="dlg">
+    <h3>Ana menüye dönülsün mü?</h3>
+    <p>Devam eden yarışma kaydedilmeden sona erer.</p>
+    <div class="dlg-btns"><button onclick="closeDlg('menuDlg')">Oyuna dön</button><button class="danger" onclick="goMenu()">Ana menüye dön</button></div>
+  </div>
+</div>
+<div class="overlay" id="archDlg">
+  <div class="dlg">
+    <h3>Yarışma Arşivi</h3>
+    <div class="arch-list" id="archList"></div>
+    <div class="dlg-btns"><button onclick="closeDlg('archDlg')">Kapat</button><button class="danger" id="archClear" onclick="clearArchive()">Arşivi temizle</button></div>
   </div>
 </div>
 
@@ -1344,6 +1382,7 @@ function showHint(){
 //  SONUÇ MODALİ
 // ═══════════════════════════════════════════════════════
 function showResult(type,earned){
+  if(document.getElementById("startScreen").style.display!=="none"&&getComputedStyle(document.getElementById("startScreen")).display!=="none")return;
   over=true;
   const titleEl=document.getElementById("mTitle");
   const cs=players[curPlayerIdx].score;
@@ -1388,8 +1427,33 @@ function nextTurn(){
 // ═══════════════════════════════════════════════════════
 //  OYUN SONU — LİDERLİK TABLOSU
 // ═══════════════════════════════════════════════════════
+const ARK="lingo_arsiv_v1";
+function loadArchive(){try{return JSON.parse(localStorage.getItem(ARK)||"[]")}catch(e){return []}}
+function saveArchive(a){try{localStorage.setItem(ARK,JSON.stringify(a.slice(0,50)))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function closeDlg(id){document.getElementById(id).style.display="none"}
+function askMenu(){document.getElementById("menuDlg").style.display="flex"}
+function goMenu(){
+  stopTimer();closeDlg("menuDlg");
+  ["gameScreen","transitionScreen","loadScreen","endScreen"].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display="none"});
+  const rs=document.getElementById("resultScreen");if(rs)rs.style.display="none";
+  document.getElementById("startScreen").style.display="flex";
+}
+function openArchive(){
+  const a=loadArchive(),box=document.getElementById("archList");
+  if(!a.length){box.innerHTML='<div class="arch-empty">Henüz tamamlanmış yarışma yok.</div>';}
+  else box.innerHTML=a.map(r=>{
+    const top=Math.max(...r.players.map(p=>p.score));
+    return '<div class="arch-item"><div class="arch-head"><span>'+esc(r.date)+'</span><span>'+r.players.length+' oyuncu · '+(r.tdk?'TDK':'Çevrimdışı')+'</span></div>'+
+      [...r.players].sort((x,y)=>y.score-x.score).map(p=>'<div class="arch-row'+(p.score===top?' w':'')+'"><span>'+esc(p.name)+'</span><span>'+p.score+'</span></div>').join("")+'</div>';
+  }).join("");
+  document.getElementById("archClear").style.display=a.length?"":"none";
+  document.getElementById("archDlg").style.display="flex";
+}
+function clearArchive(){saveArchive([]);openArchive()}
 function endGame(){
   stopTimer();
+  try{const a=loadArchive();a.unshift({date:new Date().toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"}),tdk:!!tdkOk,players:players.map(p=>({name:p.name,score:p.score}))});saveArchive(a)}catch(e){}
   document.getElementById("gameScreen").style.display="none";
   const sorted=[...players].sort((a,b)=>b.score-a.score);
   const medals=["🥇","🥈","🥉","4️⃣"];
