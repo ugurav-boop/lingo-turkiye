@@ -71,7 +71,7 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 .info-bar .lbl{font-size:10px;opacity:.5;text-transform:uppercase;letter-spacing:1px}
 .info-bar .val{font-family:var(--fd);font-size:20px;color:var(--gold)}
 .divider{width:1px;height:28px;background:var(--border)}
-.tdk-badge{display:flex;align-items:center;gap:5px;font-size:10px;opacity:.6;padding:3px 8px;background:var(--surface);border:1px solid var(--border);border-radius:7px}
+.tdk-badge{display:none!important;align-items:center;gap:5px;font-size:10px;opacity:.6;padding:3px 8px;background:var(--surface);border:1px solid var(--border);border-radius:7px}
 .tdk-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green)}
 
 /* ── TIMER ── */
@@ -275,7 +275,7 @@ html[data-contrast="1"]{--green:#3B82F6;--green-dk:#1D4ED8;--orange:#F97316}
       <div class="start-note">Harf sayısını oyun sırasında üstteki sekmelerden değiştirebilirsiniz.</div>
       <button class="menu-btn" style="margin-top:12px" onclick="showPlayers()">← Geri</button>
     </div>
-    <div class="start-note">Her oyuncuya farklı soru · TDK öncelikli · 15 sn geri sayım</div>
+    <div class="start-note">Her oyuncuya farklı soru · 15 sn geri sayım</div>
   </div>
 </div>
 
@@ -283,10 +283,10 @@ html[data-contrast="1"]{--green:#3B82F6;--green-dk:#1D4ED8;--orange:#F97316}
 <div id="loadScreen">
   <div class="load-logo">L<span>İ</span>NGO</div>
   <div class="load-spinner"></div>
-  <div class="load-msg" id="loadMsg">Sorular TDK sözlüğünden seçiliyor...</div>
+  <div class="load-msg" id="loadMsg">Sorular hazırlanıyor...</div>
   <div class="load-source" id="loadSource">
     <div class="load-dot"></div>
-    <span id="loadSourceTxt">TDK Genel Türkçe Sözlük bağlantısı kuruluyor</span>
+    <span id="loadSourceTxt">Kelimeler seçiliyor</span>
   </div>
 </div>
 
@@ -1123,14 +1123,14 @@ async function startGame(n,len,d){
   // Yükleme ekranını göster
   document.getElementById("startScreen").style.display="none";
   const ls=document.getElementById("loadScreen"); ls.style.display="flex";
-  setLoadMsg("TDK sözlüğüne bağlanılıyor...","TDK Genel Türkçe Sözlük kontrol ediliyor");
+  setLoadMsg("Sorular hazırlanıyor...","Kelimeler seçiliyor");
 
   // TDK bağlantısını test et
   await tdkLookup("ARABA");
   if(tdkOk){
-    setLoadMsg("TDK sözlüğünden sorular seçiliyor...","TDK Genel Türkçe Sözlük ✓ bağlı");
+    setLoadMsg("Sorular hazırlanıyor...","Kelimeler seçiliyor");
   } else {
-    setLoadMsg("Yerel sözlükten sorular hazırlanıyor...","TDK bağlantısı yok — offline mod");
+    setLoadMsg("Sorular hazırlanıyor...","Kelimeler seçiliyor");
   }
   setTDKUI(tdkOk);
 
@@ -1465,7 +1465,7 @@ async function tdkCheck(){
   busy=true;disableKB(true);
   document.getElementById("checkOverlay").classList.add("show");
   setRowCheck(curRow,true);
-  showToast("🔍 TDK sözlüğünde kontrol ediliyor...",4000,"check");
+  showToast("🔍 Kelime kontrol ediliyor...",4000,"check");
   let inDict=true;
   if(tdkOk){
     const res=await tdkLookup(guess);
@@ -1475,7 +1475,7 @@ async function tdkCheck(){
   document.getElementById("checkOverlay").classList.remove("show");
   setRowCheck(curRow,false);clearToast();
   if(!inDict){
-    showToast(`❌ "${guess}" TDK'da bulunamadı!\nYanlış cevap sayıldı.`,2800,"warn");
+    showToast(`❌ "${guess}" geçerli bir kelime değil!\nYanlış cevap sayıldı.`,2800,"warn");
     busy=false;disableKB(false);doPass();return;
   }
   disableKB(false);busy=false;submitRow(guess);
@@ -1751,7 +1751,7 @@ function openArchive(){
   if(!a.length){box.innerHTML='<div class="arch-empty">Henüz tamamlanmış yarışma yok.</div>';}
   else box.innerHTML=a.map(r=>{
     const top=Math.max(...r.players.map(p=>p.score));
-    return '<div class="arch-item"><div class="arch-head"><span>'+esc(r.date)+'</span><span>'+r.players.length+' oyuncu · '+(r.tdk?'TDK':'Çevrimdışı')+(r.diff?' · '+DIFF_NAMES[r.diff]:'')+'</span></div>'+
+    return '<div class="arch-item"><div class="arch-head"><span>'+esc(r.date)+'</span><span>'+r.players.length+' oyuncu · '+(r.diff?' · '+DIFF_NAMES[r.diff]:'')+'</span></div>'+
       [...r.players].sort((x,y)=>y.score-x.score).map(p=>'<div class="arch-row'+(p.score===top?' w':'')+'"><span>'+esc(p.name)+'</span><span>'+p.score+'</span></div>').join("")+'</div>';
   }).join("");
   document.getElementById("archClear").style.display=a.length?"":"none";
