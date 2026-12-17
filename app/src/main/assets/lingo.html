@@ -219,6 +219,11 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 .arch-empty{opacity:.6;font-size:14px;text-align:center;padding:12px 0}
 .phase-pill{cursor:pointer;padding:6px 12px!important;min-height:32px;white-space:nowrap;font-size:13px!important}.phase-pill.dis{opacity:.35;pointer-events:none}
 #levelScreen{display:none;position:fixed;inset:0;background:linear-gradient(135deg,#0d1117,#1a1505);z-index:450;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.menu-stack{display:flex;flex-direction:column;gap:12px;align-items:stretch;margin-top:8px}
+.main-btn{background:linear-gradient(180deg,#c0392b,#8e1c12);color:#fff;border:none;border-radius:14px;padding:16px 20px;min-height:56px;font-family:var(--fd);font-size:22px;letter-spacing:2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.main-btn small{font-family:var(--fb);font-size:12px;letter-spacing:0;opacity:.8}
+.main-btn.alt{background:linear-gradient(180deg,#2a6f4a,#1b4a31)}
+.main-btn:disabled{background:#252c3a;color:#7d8590;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -228,14 +233,20 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
   <div class="start-card">
     <div class="logo-big">L<span>İ</span>NGO</div>
     <div class="start-sub">Türkiye</div>
+    <div id="stepMenu" class="menu-stack">
+      <button class="main-btn" onclick="showPlayers()">🎮 Yeni Oyun</button>
+      <button class="main-btn alt" id="resumeBtn" onclick="resumeGame()">▶ Oyuna Devam Et</button>
+      <button class="arch-btn" style="margin-top:0" onclick="openArchive()">📜 Yarışma Arşivi</button>
+    </div>
+    <div id="stepPlayers" style="display:none">
     <div class="start-label">Kaç oyuncu ile oynuyorsunuz?</div>
-    <div id="stepPlayers">
     <div class="player-btns">
       <button class="player-btn" onclick="pickPlayers(1)">1</button>
       <button class="player-btn" onclick="pickPlayers(2)">2</button>
       <button class="player-btn" onclick="pickPlayers(3)">3</button>
       <button class="player-btn" onclick="pickPlayers(4)">4</button>
     </div>
+    <button class="menu-btn" style="margin-top:14px" onclick="resetStart()">← Geri</button>
     </div>
     <div id="stepLen" style="display:none">
       <div class="start-label" id="lenLabel">Kaç harfli kelimelerle?</div>
@@ -247,10 +258,8 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
       </div>
       <button class="arch-btn" style="margin-top:12px" onclick="startGame(pendN,0)">Karışık (5 → 6 → 7)</button>
       <div class="start-note">Harf sayısını oyun sırasında üstteki sekmelerden değiştirebilirsiniz.</div>
-      <button class="menu-btn" style="margin-top:12px" onclick="resetStart()">← Geri</button>
+      <button class="menu-btn" style="margin-top:12px" onclick="showPlayers()">← Geri</button>
     </div>
-    <button class="arch-btn" id="resumeBtn" style="display:none" onclick="resumeGame()"></button>
-    <button class="arch-btn" onclick="openArchive()">📜 Yarışma Arşivi</button>
     <div class="start-note">Her oyuncuya farklı soru · TDK öncelikli · 15 sn geri sayım</div>
   </div>
 </div>
@@ -1059,8 +1068,10 @@ async function buildDefList(count, usedDefs){
 //  OYUN BAŞLAT (async — TDK kontrolü içerir)
 // ═══════════════════════════════════════════════════════
 let pendN=1;
-function pickPlayers(n){pendN=n;document.getElementById('stepPlayers').style.display='none';document.getElementById('stepLen').style.display='block';document.getElementById('lenLabel').textContent=n+' oyuncu · kaç harfli kelimelerle?';}
-function resetStart(){document.getElementById('stepPlayers').style.display='';document.getElementById('stepLen').style.display='none';}
+function pickPlayers(n){pendN=n;showStep('stepLen');document.getElementById('lenLabel').textContent=n+' oyuncu · kaç harfli kelimelerle?';}
+function showStep(id){['stepMenu','stepPlayers','stepLen'].forEach(x=>document.getElementById(x).style.display=x===id?(x==='stepLen'?'block':''):'none');}
+function showPlayers(){showStep('stepPlayers');}
+function resetStart(){showStep('stepMenu');}
 async function startGame(n,len){
   modeLen=len||0;
   numPlayers=n;
@@ -1613,10 +1624,10 @@ function clearProgress(){try{localStorage.removeItem(PK)}catch(e){}}
 function refreshResume(){
   const d=loadProgress(),b=document.getElementById("resumeBtn");
   if(!b)return;
-  if(!d){b.style.display="none";return}
-  b.style.display="";
+  if(!d){b.disabled=true;b.innerHTML="▶ Oyuna Devam Et<small>Kayıtlı oyun yok</small>";return}
+  b.disabled=false;
   const qi=(d.players[d.curPlayerIdx]||{}).qi;const q=qi==null?d.curQIdx:qi;
-  b.textContent="▶ Devam Et · "+d.players.length+" oyuncu · "+(d.players.length>1?(d.curPlayerIdx+1)+". oyuncu · ":"")+"Seviye "+(Math.floor(Math.min(q,14)/5)+1)+" · Soru "+(Math.min(q,14)+1)+"/15";
+  b.innerHTML="▶ Oyuna Devam Et<small>"+d.players.length+" oyuncu"+(d.players.length>1?" · sıra "+(d.curPlayerIdx+1)+". oyuncuda":"")+" · Seviye "+(Math.floor(Math.min(q,14)/5)+1)+" · Soru "+(Math.min(q,14)+1)+"/15</small>";
 }
 function resumeGame(){
   const d=loadProgress();if(!d)return;
