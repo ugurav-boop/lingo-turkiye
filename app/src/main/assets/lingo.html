@@ -353,9 +353,10 @@ main{width:100%;max-width:560px;padding:14px 14px 36px;display:flex;flex-directi
 <div id="levelScreen">
   <div class="end-card">
     <div class="end-trophy">⭐</div>
-    <div class="end-title" id="lvTitle">SEVİYE 1 TAMAMLANDI</div>
+    <div class="end-title" id="lvTitle">SEVİYE 1 GEÇİLDİ</div>
+    <p id="lvSub" style="font-size:14px;opacity:.8;line-height:1.4;margin:0 0 12px"></p>
     <div class="leaderboard" id="lvBoard"></div>
-    <button class="btn-restart" id="lvNext" onclick="startNextLevel()">SEVİYE 2'YE GEÇ</button>
+    <button class="btn-restart" id="lvNext" onclick="afterGate()">DEVAM</button>
     <div class="act-row" style="margin-top:14px"><button class="menu-btn" onclick="goMenu()">🏠 Kaydet ve ana menüye dön</button></div>
   </div>
 </div>
@@ -1063,7 +1064,7 @@ function resetStart(){document.getElementById('stepPlayers').style.display='';do
 async function startGame(n,len){
   modeLen=len||0;
   numPlayers=n;
-  players=Array.from({length:n},(_,i)=>({name:`${i+1}. Oyuncu`,score:0}));
+  players=Array.from({length:n},(_,i)=>({name:`${i+1}. Oyuncu`,score:0,qi:0,lvScore:0}));
   tdkOk=true;
   setTDKUI(true);
 
@@ -1202,7 +1203,7 @@ async function switchLen(L){
   setLoadMsg(L+" harfli yeni kelime seçiliyor...","");
   const used=new Set();playerQueues.forEach(q=>q.forEach(e=>used.add(e.word)));
   const slots=[];
-  playerQueues.forEach((q,p)=>{const st=p<curPlayerIdx?curQIdx+1:curQIdx;for(let i=st;i<q.length;i++)if(!q[i].isDef)slots.push([p,i]);});
+  playerQueues.forEach((q,p)=>{const st=p===curPlayerIdx?curQIdx:players[p].qi;for(let i=st;i<q.length;i++)if(!q[i].isDef)slots.push([p,i]);});
   const words=await buildWordList(L,slots.length,used);
   slots.forEach(([p,i],k)=>{if(words[k])playerQueues[p][i]=words[k];});
   ls.style.display="none";
@@ -1533,7 +1534,9 @@ function showHint(){
 // ═══════════════════════════════════════════════════════
 //  SONUÇ MODALİ
 // ═══════════════════════════════════════════════════════
+let lastResult="";
 function showResult(type,earned){
+  lastResult=type;
   if(document.getElementById("startScreen").style.display!=="none"&&getComputedStyle(document.getElementById("startScreen")).display!=="none")return;
   over=true;
   const titleEl=document.getElementById("mTitle");
@@ -1556,7 +1559,7 @@ function showResult(type,earned){
     document.getElementById("mScore").textContent=`Puan yok. Toplam: ${cs}`;
   }
   const isLastP=curPlayerIdx>=numPlayers-1,isLastQ=curQIdx>=Q_PER_PLAYER-1;
-  document.getElementById("nextBtn").textContent=(isLastP&&isLastQ)?"SONUÇLAR →":"DEVAM →";
+  document.getElementById("nextBtn").textContent=(isDef&&curQIdx%5===4)?(type==="win"?"BARAJI GEÇTİN →":"DEVAM →"):"DEVAM →";
   document.getElementById("overlay").classList.add("show");
 }
 
@@ -1567,16 +1570,41 @@ function proceedTurn(){
   saveProgress();
   numPlayers>1?showTrans():(showGame(),loadWord(),startTimer());
 }
-function nextTurn(){
-  document.getElementById("overlay").classList.remove("show");
-  const nextP=curPlayerIdx+1;
-  if(nextP<numPlayers){curPlayerIdx=nextP;proceedTurn();}
-  else{
-    curPlayerIdx=0;curQIdx++;
-    if(curQIdx>=Q_PER_PLAYER){endGame();}
-    else if(curQIdx%5===0){showLevelUp();}
-    else proceedTurn();
+function setCur(q){curPlayerIdx=q;curQIdx=players[q].qi;}
+function advance(){
+  for(let k=1;k<=numPlayers;k++){
+    const q=(curPlayerIdx+k)%numPlayers;
+    if(players[q].qi<Q_PER_PLAYER){setCur(q);proceedTurn();return;}
   }
+  endGame();
+}
+async function nextTurn(){
+  document.getElementById("overlay").classList.remove("show");
+  const pl=players[curPlayerIdx];
+  const gate=isDef&&curQIdx%5===4;
+  if(!gate){pl.qi=curQIdx+1;advance();return;}
+  const lvl=Math.floor(curQIdx/5);
+  if(lastResult==="win"){
+    pl.qi=curQIdx+1;pl.lvScore=pl.score;
+    showGate(true,lvl);
+  } else {
+    pl.score=pl.lvScore;pl.qi=lvl*5;
+    const ls=document.getElementById("loadScreen");ls.style.display="flex";
+    setLoadMsg("Seviye için yeni sorular hazırlanıyor...","");
+    await regenLevel(curPlayerIdx,lvl);
+    ls.style.display="none";
+    showGate(false,lvl);
+  }
+}
+async function regenLevel(p,lvl){
+  const len=modeLen||[5,6,7][lvl];
+  const used=new Set(),usedD=new Set();
+  playerQueues.forEach((q,i)=>q.forEach(e=>(e.isDef?usedD:used).add(e.word)));
+  let w=await buildWordList(len,4,used);
+  if(w.length<4)w=await buildWordList(len,4,new Set());
+  let d=await buildDefList(1,usedD);
+  if(!d.length)d=await buildDefList(1,new Set());
+  playerQueues[p].splice(lvl*5,5,...w,d[0]);
 }
 const PK="lingo_devam_v1";
 function saveProgress(){try{localStorage.setItem(PK,JSON.stringify({numPlayers,players,playerQueues,curPlayerIdx,curQIdx,modeLen,tdkOk,t:Date.now()}))}catch(e){}}
@@ -1587,29 +1615,36 @@ function refreshResume(){
   if(!b)return;
   if(!d){b.style.display="none";return}
   b.style.display="";
-  b.textContent="▶ Devam Et · Seviye "+(Math.floor(d.curQIdx/5)+1)+" · Soru "+(d.curQIdx+1)+"/15 · "+d.players.length+" oyuncu";
+  const qi=(d.players[d.curPlayerIdx]||{}).qi;const q=qi==null?d.curQIdx:qi;
+  b.textContent="▶ Devam Et · "+d.players.length+" oyuncu · "+(d.players.length>1?(d.curPlayerIdx+1)+". oyuncu · ":"")+"Seviye "+(Math.floor(Math.min(q,14)/5)+1)+" · Soru "+(Math.min(q,14)+1)+"/15";
 }
 function resumeGame(){
   const d=loadProgress();if(!d)return;
-  numPlayers=d.numPlayers;players=d.players;playerQueues=d.playerQueues;curPlayerIdx=d.curPlayerIdx;curQIdx=d.curQIdx;modeLen=d.modeLen||0;tdkOk=d.tdkOk;
+  numPlayers=d.numPlayers;players=d.players;playerQueues=d.playerQueues;modeLen=d.modeLen||0;tdkOk=d.tdkOk;
+  players.forEach(pl=>{if(pl.qi==null)pl.qi=d.curQIdx;if(pl.lvScore==null)pl.lvScore=0;});
+  curPlayerIdx=d.curPlayerIdx;
   setTDKUI(tdkOk);buildKB();
   document.getElementById("startScreen").style.display="none";
-  if(curQIdx>0&&curQIdx%5===0&&curPlayerIdx===0){showLevelUp();}else showTrans();
+  if(players[curPlayerIdx].qi>=Q_PER_PLAYER)advance();else{setCur(curPlayerIdx);showTrans();}
 }
-function showLevelUp(){
+function showGate(passed,lvl){
   saveProgress();
   document.getElementById("gameScreen").style.display="none";
-  const lvl=curQIdx/5;
-  document.getElementById("lvTitle").textContent="SEVİYE "+lvl+" TAMAMLANDI";
-  document.getElementById("lvNext").textContent="SEVİYE "+(lvl+1)+"'E GEÇ";
+  const pl=players[curPlayerIdx],done=passed&&pl.qi>=Q_PER_PLAYER;
+  document.getElementById("lvTitle").textContent=passed?(done?"TÜM SEVİYELER TAMAM":"SEVİYE "+(lvl+1)+" GEÇİLDİ"):"BARAJ GEÇİLEMEDİ";
+  document.getElementById("lvSub").textContent=passed
+    ?(numPlayers>1?pl.name+": ":"")+(done?"Baraj sorusunu bildin, son seviyeyi bitirdin.":"Baraj sorusunu bildin, Seviye "+(lvl+2)+"'ye geçtin.")
+    :(numPlayers>1?pl.name+": ":"")+"Seviye "+(lvl+1)+" baştan oynanacak. Bu seviyede kazanılan puanlar silindi.";
+  document.getElementById("lvNext").textContent="DEVAM";
+  document.querySelector("#levelScreen .end-trophy").textContent=passed?"⭐":"🚧";
   const sorted=[...players].sort((a,b)=>b.score-a.score);
-  document.getElementById("lvBoard").innerHTML=sorted.map((p,i)=>'<div class="lb-row'+(i===0?' gold-row':'')+'"><div class="lb-badge">'+(["🥇","🥈","🥉","4️⃣"][i]||"•")+'</div><div class="lb-name">'+esc(p.name)+'</div><div class="lb-score">'+p.score+'</div></div>').join("");
+  document.getElementById("lvBoard").innerHTML=sorted.map((p,i)=>'<div class="lb-row'+(i===0?' gold-row':'')+'"><div class="lb-badge">'+(["🥇","🥈","🥉","4️⃣"][i]||"•")+'</div><div class="lb-name">'+esc(p.name)+' <small style="opacity:.55">S'+(Math.floor(Math.min(p.qi,14)/5)+1)+'</small></div><div class="lb-score">'+p.score+'</div></div>').join("");
   document.getElementById("levelScreen").style.display="flex";
-  doConfetti();
+  if(passed)doConfetti();
 }
-function startNextLevel(){
+function afterGate(){
   document.getElementById("levelScreen").style.display="none";
-  proceedTurn();
+  advance();
 }
 
 // ═══════════════════════════════════════════════════════
